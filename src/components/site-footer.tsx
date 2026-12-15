@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Check,
+  Coffee,
   Copy,
   EnvelopeSimple,
   GithubLogo,
@@ -150,8 +151,9 @@ export function SiteFooter() {
           <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground tabular-nums">
             © {new Date().getFullYear()} Raey Tesfaye
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
-            Addis Ababa, Ethiopia · 9.0320° N, 38.7469° E
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+            <Coffee className="size-3.5 text-accent" weight="duotone" aria-hidden="true" />
+            <span>Powered by coffee</span>
           </p>
         </div>
       </div>

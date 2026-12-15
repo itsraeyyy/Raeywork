@@ -12,7 +12,6 @@ import {
   Stack,
   TelegramLogo,
   User,
-  Waveform,
   XLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { PROJECTS } from "@/lib/projects";
@@ -118,40 +117,8 @@ export default async function HomePage() {
             </HeroReveal>
           </div>
 
-          {/* Right: Live Proof — Andebet 1,000+ Users + GitHub Contribution Chart */}
-          <HeroReveal delay={0.05} className="lg:col-span-5 min-w-0 space-y-4">
-            <Link
-              href="/projects/andebet"
-              className="group flex items-center justify-between gap-4 rounded-md border border-border bg-surface-elevated p-5 transition-colors hover:border-border-strong"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-accent">
-                  <Waveform className="size-5" weight="duotone" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground">
-                      Andebet AI
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-sm bg-accent-muted px-1.5 py-0.5 font-mono text-[10px] text-accent">
-                      Live
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">
-                    Ethiopian-language audio intelligence
-                  </p>
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <div className="text-xl font-semibold tracking-[-0.02em] text-foreground tabular-nums">
-                  1,000+
-                </div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
-                  Active users
-                </div>
-              </div>
-            </Link>
-
+          {/* Right: GitHub Contribution Chart */}
+          <HeroReveal delay={0.05} className="lg:col-span-5 min-w-0">
             <GitHubActivity data={githubData} compact />
           </HeroReveal>
         </div>

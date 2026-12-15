@@ -7,7 +7,6 @@ import { List, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Monogram } from "@/components/monogram";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { AddisClock } from "@/components/addis-clock";
 
 const NAV_ITEMS = [
   { label: "Projects", href: "/projects" },
@@ -47,11 +46,6 @@ export function SiteHeader() {
               Raey<span className="text-muted-foreground">.work</span>
             </span>
           </Link>
-
-          <div className="hidden lg:block h-4 w-px bg-border" aria-hidden="true" />
-          <div className="hidden lg:block">
-            <AddisClock />
-          </div>
         </div>
 
         <nav
@@ -113,9 +107,6 @@ export function SiteHeader() {
           id="mobile-navigation"
           className="border-t border-border bg-background px-4 py-5 md:hidden overscroll-contain"
         >
-          <div className="mb-4 pb-3 border-b border-border">
-            <AddisClock />
-          </div>
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             <Link
               href="/"
