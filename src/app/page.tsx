@@ -1,131 +1,372 @@
+import React from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Briefcase,
+  EnvelopeSimple,
+  FolderOpen,
+  GithubLogo,
+  Phone,
+  RocketLaunch,
+  Stack,
+  TelegramLogo,
+  User,
+  Waveform,
+  XLogo,
+} from "@phosphor-icons/react/dist/ssr";
+import { PROJECTS } from "@/lib/projects";
+import { CLIENT_ENGAGEMENTS } from "@/lib/client-work";
+import { getGitHubActivity } from "@/lib/github";
+import { Monogram } from "@/components/monogram";
+import { ProjectShowcaseRow } from "@/components/project-showcase-row";
+import { GitHubActivity } from "@/components/github-activity";
+import { TechStackShowcase } from "@/components/tech-stack-showcase";
+import { HeroReveal } from "@/components/hero-motion";
 
-export default function Page() {
+export default async function HomePage() {
+  const andebet = PROJECTS.find((p) => p.slug === "andebet")!;
+  const smoooth = PROJECTS.find((p) => p.slug === "smoooth")!;
+  const githubData = await getGitHubActivity();
+
   return (
-    <>
-      
-  <a className="skip-link" href="#main">Skip to content</a>
-  <main className="folio" id="main">
-    <div className="column-measure" aria-hidden="true"><span id="column-width">600 px</span></div>
-    <header className="intro" id="top">
-      <div className="masthead">
-        <span className="place">ADDIS ABABA <span className="quiet">/</span> <time id="addis-ababa-time" aria-label="Current time in Addis Ababa" suppressHydrationWarning>GMT+3</time></span>
-        <div className="page-controls">
-          <button type="button" className="theme-control" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
-            <svg className="theme-icon icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#sun"></use></svg>
-            <svg className="theme-icon icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#moon"></use></svg>
-            <span className="control-tooltip" id="theme-label">Dark mode</span>
-          </button>
+    <div className="divide-y divide-border">
+      {/* 2-Column Balanced Hero */}
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-12">
+          {/* Left: Identity, Positioning & CTAs */}
+          <div className="lg:col-span-7 min-w-0 space-y-7">
+            <HeroReveal delay={0}>
+              <div className="flex flex-wrap items-center gap-4">
+                <Monogram size={44} className="text-foreground" />
+                <div className="space-y-1.5">
+                  <h1 className="text-3xl font-semibold tracking-[-0.02em] text-foreground sm:text-4xl">
+                    Raey Tesfaye
+                  </h1>
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                    <a
+                      href="https://github.com/itsraeyyy"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                    >
+                      <GithubLogo className="size-3.5" aria-hidden="true" />
+                      <span>GitHub</span>
+                    </a>
+                    <a
+                      href="https://t.me/itsraey"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                    >
+                      <TelegramLogo className="size-3.5" aria-hidden="true" />
+                      <span>@itsraey</span>
+                    </a>
+                    <a
+                      href="https://x.com/itsraeyyy"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                    >
+                      <XLogo className="size-3.5" aria-hidden="true" />
+                      <span>Twitter</span>
+                    </a>
+                    <a
+                      href="mailto:itsraeyy@gmail.com"
+                      className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                    >
+                      <EnvelopeSimple className="size-3.5" aria-hidden="true" />
+                      <span>itsraeyy@gmail.com</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </HeroReveal>
+
+            <HeroReveal delay={0.06} className="space-y-4">
+              <p className="text-2xl font-medium tracking-[-0.015em] text-foreground sm:text-3xl sm:leading-[1.28]">
+                Making things I want to exist.
+              </p>
+              <p className="text-base leading-[1.7] text-muted-foreground text-pretty">
+                I&apos;m a founder and product-minded engineer building software,
+                AI systems, and digital products from Addis Ababa.
+              </p>
+            </HeroReveal>
+
+            <HeroReveal delay={0.11} className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/projects"
+                className="inline-flex h-10 items-center gap-2 rounded-sm bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.97]"
+              >
+                <FolderOpen className="size-4" weight="duotone" aria-hidden="true" />
+                <span>Explore projects</span>
+              </Link>
+              <Link
+                href="/client-work"
+                className="inline-flex h-10 items-center gap-2 rounded-sm border border-border bg-surface/70 px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface active:scale-[0.97]"
+              >
+                <Briefcase className="size-4" weight="duotone" aria-hidden="true" />
+                <span>Client work</span>
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex h-10 items-center gap-2 rounded-sm border border-border bg-surface/70 px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface active:scale-[0.97]"
+              >
+                <User className="size-4" weight="duotone" aria-hidden="true" />
+                <span>About</span>
+              </Link>
+            </HeroReveal>
+          </div>
+
+          {/* Right: Live Proof — Andebet 1,000+ Users + GitHub Contribution Chart */}
+          <HeroReveal delay={0.05} className="lg:col-span-5 min-w-0 space-y-4">
+            <Link
+              href="/projects/andebet"
+              className="group flex items-center justify-between gap-4 rounded-md border border-border bg-surface-elevated p-5 transition-colors hover:border-border-strong"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-accent">
+                  <Waveform className="size-5" weight="duotone" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-foreground">
+                      Andebet AI
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-sm bg-accent-muted px-1.5 py-0.5 font-mono text-[10px] text-accent">
+                      Live
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">
+                    Ethiopian-language audio intelligence
+                  </p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="text-xl font-semibold tracking-[-0.02em] text-foreground tabular-nums">
+                  1,000+
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                  Active users
+                </div>
+              </div>
+            </Link>
+
+            <GitHubActivity data={githubData} compact />
+          </HeroReveal>
         </div>
-      </div>
-      <div className="portrait-line annotated">
-        <figure className="portrait" id="portrait" data-gaze="center" role="img" aria-label="Portrait of Raey, following the cursor">
-          <div className="portrait-theme portrait-light" aria-hidden="true"><img src="/images/portrait-light-directions-360.d78c320b.cache.webp" srcSet="images/portrait-light-directions-360.d78c320b.cache.webp 360w, images/portrait-light-directions-600.8b045b8d.cache.webp 600w, images/portrait-light-directions-720.5084a1a9.cache.webp 720w, images/portrait-light-directions-1080.27cbb446.cache.webp 1080w" sizes="(max-width: 680px) 336px, 360px" width="1254" height="1254" alt="" className="portrait-fallback" decoding="async" fetchPriority="high" /><span className="portrait-sprite is-active" data-layer="a"></span><span className="portrait-sprite" data-layer="b"></span></div>
-          <div className="portrait-theme portrait-dark" aria-hidden="true"><img src="/images/portrait-dark-directions-360.4d0f3bce.cache.webp" srcSet="images/portrait-dark-directions-360.4d0f3bce.cache.webp 360w, images/portrait-dark-directions-600.863539ef.cache.webp 600w, images/portrait-dark-directions-720.79d4ed7f.cache.webp 720w, images/portrait-dark-directions-1080.08def202.cache.webp 1080w" sizes="(max-width: 680px) 336px, 360px" width="1254" height="1254" alt="" className="portrait-fallback" decoding="async" /><span className="portrait-sprite is-active" data-layer="a"></span><span className="portrait-sprite" data-layer="b"></span></div>
-        </figure>
-        <div className="portrait-atmosphere"><div className="starfield" aria-hidden="true"><i className="star star-a"></i><i className="star star-b"></i><i className="star star-c"></i><i className="star star-d"></i><i className="star star-e"></i><i className="shooting-star shooting-one"></i><i className="shooting-star shooting-two"></i></div><p className="slogan">Making things I want<br />to exist.</p></div>
-        <span className="margin-note note-left" data-copy="notePortrait" aria-hidden="true"><b>01 / Eight directions</b>The portrait changes depending on where you&apos;re looking. Eight frames, no interpolation.</span>
-      </div>
-      <div className="name-block annotated">
-        <h1>Raey Tesfaye</h1>
-        <p className="role" data-copy="role">Founder, builder, making things I want to exist.</p>
-        <span className="margin-note note-right" data-copy="noteType" aria-hidden="true"><b>02 / Why this exists</b>I wanted this site to feel more like a place than a résumé.</span>
-      </div>
-      <div className="intro-copy">
-        <p data-copy="introOne">I build software and companies around problems I can&apos;t stop thinking about.</p>
-        <p data-copy="introTwo">Currently building Smoooth and Andebet. One is about changing how software gets built. The other is about making conversations useful.</p>
-        <p data-copy="introThree">I like starting with a blank page, figuring things out, and shipping something real.</p>
-      </div>
-      <div className="intro-actions">
-        <a className="contact-link" href="/email-protection.html#2c44494040436c484d42454d5f555e434a45024f4341135f594e46494f5811604958091e1b5f091e1c414d4749091e1c5f434149584445424b" data-copy="letsTalk">Let&apos;s talk <span aria-hidden="true"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></span></a>
-        <button className="notes-toggle" id="notes-toggle" type="button" aria-pressed="false"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#viewfinder-circle"></use></svg><span data-copy="openNotes">Behind the build</span></button>
-      </div>
-    </header>
-    <section className="section annotated" id="work" aria-labelledby="work-title">
-      <div className="section-heading"><h2 id="work-title" data-copy="workHeading">Built to be used</h2><span className="section-aside" data-copy="workAside">Things I&apos;ve made.</span></div>
-      <span className="margin-note note-left" data-copy="noteWork" aria-hidden="true"><b>03 / Ideas, made tangible</b>Working tools you can open, explore, and use.</span>
-      <div className="work-list">
-        <a className="work-item" href="#" target="_blank" rel="noreferrer">
-          <span className="work-preview preview-smoooth" aria-hidden="true"></span>
-          <span className="work-copy"><span className="work-title">Smoooth <span className="work-arrow" aria-hidden="true"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></span></span><span className="work-description" data-copy="smooothDetail">Agentic software delivery.</span><span className="work-kind" data-copy="smooothRole">Founder / Builder</span></span>
-        </a>
-        <a className="work-item" href="#" target="_blank" rel="noreferrer">
-          <span className="work-preview preview-andebet" aria-hidden="true"></span>
-          <span className="work-copy"><span className="work-title">Andebet <span className="work-arrow" aria-hidden="true"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></span></span><span className="work-description" data-copy="andebetDetail">Turning conversations into useful work.</span><span className="work-kind" data-copy="andebetRole">Founder / Builder</span></span>
-        </a>
-        <a className="work-item" href="#" target="_blank" rel="noreferrer">
-          <span className="work-preview preview-icodis" aria-hidden="true"></span>
-          <span className="work-copy"><span className="work-title">ICODIS <span className="work-arrow" aria-hidden="true"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></span></span><span className="work-description" data-copy="icodisDetail">Digital inspection infrastructure.</span><span className="work-kind" data-copy="icodisRole">Founder / Builder</span></span>
-        </a>
-        <a className="work-item" href="#" target="_blank" rel="noreferrer">
-          <span className="work-preview preview-govsync" aria-hidden="true"></span>
-          <span className="work-copy"><span className="work-title">GovSync <span className="work-arrow" aria-hidden="true"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></span></span><span className="work-description" data-copy="govsyncDetail">Meeting accountability infrastructure.</span><span className="work-kind" data-copy="govsyncRole">Founder / Builder</span></span>
-        </a>
-      </div>
-    </section>
-    <section className="section annotated" id="experiments" aria-labelledby="experiments-title">
-      <div className="section-heading"><h2 id="experiments-title" data-copy="experimentsHeading">Experiments</h2><span className="section-aside" data-copy="experimentsAside">Small things I build because I can&apos;t stop thinking about them.</span></div>
-      <div className="work-list">
-        <a className="work-item" href="/index_1.html" target="_blank" rel="noreferrer">
-          <span className="work-preview preview-loading" aria-hidden="true"><span className="loading-orbit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
-          <span className="work-copy"><span className="work-title">Loading <span className="work-arrow" aria-hidden="true"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></span></span><span className="work-description" data-copy="loadingDetail">A playground for loading states and interface feedback.</span><span className="work-kind" data-copy="loadingRole">Design &amp; development</span></span>
-        </a>
-      </div>
-    </section>
-    <section className="section writing-section annotated" id="writing" aria-labelledby="writing-title">
-      <div className="section-heading"><h2 id="writing-title" data-copy="writingHeading">Thinking</h2></div>
-      <span className="margin-note note-right" data-copy="noteShelf" aria-hidden="true"><b>04 / A closer look</b>Pick up a cover, turn it around, or jump into the notes.</span>
-      <div className="writing-shelf" id="writing-shelf" role="region" aria-label="Notes by Raey Tesfaye">
-        <div className="book-stage" id="book-stage"><div className="book-lineup" id="book-lineup"></div></div>
-        <div className="shelf-toolbar" id="shelf-toolbar" hidden><span className="shelf-hint" data-copy="shelfHint">Pick a cover to take a closer look.</span><div className="shelf-navigation"><span className="book-counter" id="book-counter">01 / 03</span><button type="button" className="icon-button" id="book-prev" aria-label="Previous article"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-left"></use></svg></button><button type="button" className="icon-button" id="book-next" aria-label="Next article"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-right"></use></svg></button></div></div>
-        <p id="shelf-announcement" lang="en" className="sr-only" role="status" aria-live="polite"></p>
-        <div className="shelf-fallback" id="shelf-fallback"><a href="#" target="_blank" rel="noreferrer">Building in the age of abundant intelligence <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a><a href="#" target="_blank" rel="noreferrer">What I&apos;m learning building Smoooth <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a><a href="#" target="_blank" rel="noreferrer">Why Ethiopian software needs to be built differently <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a></div>
-      </div>
-    </section>
-    <section className="section about-section" id="about" aria-labelledby="about-title">
-      <div className="section-heading"><h2 id="about-title" data-copy="aboutHeading">A little background</h2></div>
-      <p data-copy="aboutOne">I started building because I kept finding things I wanted to exist and couldn&apos;t find them.</p>
-      <p data-copy="aboutTwo">I&apos;ve worked across software, government systems, product development and independent projects, mostly teaching myself by building the thing in front of me.</p>
-      <p data-copy="aboutThree">Today I&apos;m focused on building companies and becoming a better engineer. I&apos;m particularly interested in AI, infrastructure, and the strange problems that appear when technology meets the real world.</p>
-    </section>
-    <section className="section now-section" id="now" aria-labelledby="now-title">
-      <div className="section-heading"><h2 id="now-title" data-copy="nowHeading">NOW</h2><span className="section-aside" data-copy="nowAside">September 2026</span></div>
-      <div className="now-content">
-        <div className="now-category">
-          <h3>Building</h3>
-          <p>Smoooth</p>
-          <p>Andebet</p>
+      </section>
+
+      {/* Section 1: Founder Projects */}
+      <section
+        aria-labelledby="projects-heading"
+        className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10 space-y-16"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
+              <RocketLaunch className="size-3.5" weight="duotone" aria-hidden="true" />
+              <span>Founder Products</span>
+            </div>
+            <h2
+              id="projects-heading"
+              className="text-2xl font-semibold tracking-[-0.015em] text-foreground sm:text-3xl"
+            >
+              Products I&apos;m building
+            </h2>
+          </div>
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <span>All projects</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </div>
-        <div className="now-category">
-          <h3>Learning</h3>
-          <p>Machine learning</p>
-          <p>Systems engineering</p>
+
+        <div className="space-y-24">
+          <ProjectShowcaseRow
+            slug={andebet.slug}
+            name={andebet.name}
+            badge="Founder Product · Live"
+            metrics={[
+              { value: "1,000+", label: "Active users" },
+              { value: "Paying", label: "Commercial customers" },
+            ]}
+            description={andebet.summary}
+            tags={["AI / Speech", "Ethiopian Languages", "Fullstack", "API"]}
+            media={[
+              {
+                label: "Website",
+                src: "/screenshots/andebet-desktop.webp",
+                alt: "Andebet AI live website at andebetai.com",
+              },
+              {
+                label: "Dashboard",
+                src: "/screenshots/andebet-dashboard.webp",
+                alt: "Andebet AI Studio workspace dashboard",
+              },
+            ]}
+            caseStudyHref={`/projects/${andebet.slug}`}
+            liveUrl={andebet.url}
+            liveLabel="andebetai.com"
+          />
+
+          <ProjectShowcaseRow
+            slug={smoooth.slug}
+            name={smoooth.name}
+            badge="Founder Product · Work in Progress"
+            statusText="Active R&D · Agent-native backend infrastructure"
+            description={smoooth.summary}
+            tags={["Infrastructure", "AI Agents", "TypeScript", "Go"]}
+            media={[
+              {
+                label: "Website",
+                src: "/screenshots/smoooth-desktop.webp",
+                alt: "Smoooth website prototype at smoooth.dev",
+              },
+              {
+                label: "Interface",
+                src: "/screenshots/smoooth-section.webp",
+                alt: "Smoooth interface preview",
+              },
+            ]}
+            caseStudyHref={`/projects/${smoooth.slug}`}
+            liveUrl={smoooth.url}
+            liveLabel="smoooth.dev"
+            reversed
+          />
         </div>
-        <div className="now-category">
-          <h3>Exploring</h3>
-          <p>...</p>
+      </section>
+
+      {/* Section 2: Client & Organizational Work — Full-Weight Showcase Rows */}
+      <section
+        aria-labelledby="client-work-heading"
+        className="bg-surface/45"
+      >
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10 space-y-16">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
+                <Briefcase className="size-3.5" weight="duotone" aria-hidden="true" />
+                <span>Client &amp; Organizational Delivery</span>
+              </div>
+              <h2
+                id="client-work-heading"
+                className="text-2xl font-semibold tracking-[-0.015em] text-foreground sm:text-3xl"
+              >
+                Work delivered for organizations
+              </h2>
+            </div>
+            <Link
+              href="/client-work"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <span>All client work</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="space-y-24">
+            {CLIENT_ENGAGEMENTS.map((item, idx) => (
+              <ProjectShowcaseRow
+                key={item.slug}
+                slug={item.slug}
+                name={item.client}
+                badge={`Client Work · ${item.engagementType}`}
+                statusText={`${item.industry} · ${item.year}`}
+                description={item.summary}
+                tags={item.stack}
+                media={[
+                  {
+                    label: "Website",
+                    src: item.screenshots.desktop,
+                    alt: `${item.client} live website screenshot`,
+                  },
+                  ...(item.screenshots.section
+                    ? [
+                        {
+                          label: "Section",
+                          src: item.screenshots.section,
+                          alt: `${item.client} inner section screenshot`,
+                        },
+                      ]
+                    : []),
+                ]}
+                caseStudyHref={`/client-work/${item.slug}`}
+                liveUrl={item.url}
+                liveLabel={item.urlLabel}
+                reversed={idx % 2 === 1}
+              />
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
-    <footer className="section contact-section annotated" id="contact">
-      <span className="margin-note note-left" data-copy="noteContact" aria-hidden="true"><b>05 / It starts here</b>A good product starts with a conversation.</span>
-      <h2 data-copy="contactHeading">Want to build something?</h2><p data-copy="contactCopy">I&apos;m usually interested in ambitious problems, strange ideas, and people who actually want to ship.</p>
-      <a className="email-link" href="mailto:hello%40raey.work">hello<span>@</span>raey.work <span aria-hidden="true"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></span></a>
-      <nav className="socials" aria-label="Social profiles"><a href="#" target="_blank" rel="noreferrer">EMAIL <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a><a href="#" target="_blank" rel="noreferrer">X <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a><a href="#" target="_blank" rel="noreferrer">GITHUB <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a><a href="#" target="_blank" rel="noreferrer">LINKEDIN <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a></nav>
-      <div className="colophon"><span>© <span id="year">2026</span> Raey Tesfaye</span><span data-copy="footerNote">MADE IN ADDIS ABABA</span></div>
-    </footer>
-  </main>
-  <dialog className="book-dialog" id="book-dialog" aria-labelledby="dialog-title">
-    <button type="button" className="dialog-close" id="book-close" aria-label="Close article preview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" strokeLinecap="round"></path></svg></button>
-    <div className="book-dialog-inner">
-      <div className="book-inspection">
-        <div className="inspection-visual"><div className="inspection-stage" id="inspection-stage" aria-label="Article cover"><div id="inspection-book"></div></div><div className="rotate-actions"><button type="button" className="icon-button" id="rotate-left" aria-label="Rotate cover left"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M19 11a7 7 0 1 0-2 6M19 5v6h-6" strokeLinecap="round" strokeLinejoin="round"></path></svg></button><span data-copy="rotateHint">Drag to turn</span><button type="button" className="icon-button" id="rotate-right" aria-label="Rotate cover right"><svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M19 11a7 7 0 1 0-2 6M19 5v6h-6" strokeLinecap="round" strokeLinejoin="round"></path></svg></button></div></div>
-        <div className="inspection-copy"><span className="book-kicker" id="dialog-category"></span><h2 id="dialog-title" lang="en"></h2><p id="dialog-description"></p><span className="byline" id="dialog-byline"></span><a className="read-article" id="dialog-read" href="/index_2.html" target="_blank" rel="noreferrer" data-copy="readArticle">Read on Medium <svg className="hero-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><use href="/fonts/heroicons.b4a48b73.cache.svg#arrow-up-right"></use></svg></a></div>
-      </div>
+      </section>
+
+      {/* Section 3: Interactive Tech Stack with Real Brand Logos */}
+      <section
+        aria-labelledby="stack-heading"
+        className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10 space-y-10"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
+              <Stack className="size-3.5" weight="duotone" aria-hidden="true" />
+              <span>Tools &amp; Stack</span>
+            </div>
+            <h2
+              id="stack-heading"
+              className="text-2xl font-semibold tracking-[-0.015em] text-foreground sm:text-3xl"
+            >
+              Technologies I build with
+            </h2>
+          </div>
+        </div>
+
+        <TechStackShowcase />
+      </section>
+
+      {/* Section 4: Focused Closing Contact */}
+      <section className="bg-surface/45">
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl space-y-2.5">
+              <h2 className="text-2xl font-semibold tracking-[-0.015em] text-foreground sm:text-3xl">
+                Want to build something together?
+              </h2>
+              <p className="text-sm leading-[1.7] text-muted-foreground text-pretty">
+                Reach out directly by email, Telegram, or phone.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="mailto:itsraeyy@gmail.com"
+                className="inline-flex h-10 items-center gap-2 rounded-sm bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.97]"
+              >
+                <EnvelopeSimple className="size-4" weight="bold" aria-hidden="true" />
+                <span>itsraeyy@gmail.com</span>
+              </a>
+              <a
+                href="https://t.me/itsraey"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-sm border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong active:scale-[0.97]"
+              >
+                <TelegramLogo className="size-4 text-accent" weight="duotone" aria-hidden="true" />
+                <span>@itsraey</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="tel:+251928406415"
+                className="inline-flex h-10 items-center gap-2 rounded-sm border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong tabular-nums active:scale-[0.97]"
+              >
+                <Phone className="size-4 text-accent" weight="duotone" aria-hidden="true" />
+                <span>+251 928 406 415</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
-  </dialog>
-
-
-
-    </>
   );
 }

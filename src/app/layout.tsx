@@ -1,80 +1,102 @@
-import Script from 'next/script';
-import { Outfit } from 'next/font/google';
+import type { Metadata, Viewport } from "next";
+import { Lexend, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { ThemeProvider } from "@/components/theme-provider";
+import { MotionProvider } from "@/components/motion-provider";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import "./globals.css";
 
-const outfit = Outfit({
-  subsets: ['latin'],
-  display: 'swap',
+const lexend = Lexend({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-lexend",
+  display: "swap",
 });
 
-export const metadata = {
-  title: "Raey — Founder / Builder",
-  description: "Raey is a founder and builder making software, products, and systems around problems worth solving.",
-  metadataBase: new URL('https://raey.work'),
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FCFCFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B0A" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://raey.work"),
+  title: {
+    default: "Raey Tesfaye — Founder & Software Builder",
+    template: "%s — Raey Tesfaye",
+  },
+  description:
+    "Raey Tesfaye is an independent founder, software builder, and product engineer based in Addis Ababa. Building Andebet AI, Smoooth, and digital products.",
+  authors: [{ name: "Raey Tesfaye", url: "https://raey.work" }],
+  creator: "Raey Tesfaye",
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
   openGraph: {
-    title: "Raey — Founder / Builder",
-    description: "I make things I want to exist.",
-    url: "https://raey.work",
-    siteName: "Raey",
     type: "website",
+    locale: "en_US",
+    url: "https://raey.work",
+    siteName: "Raey Tesfaye",
+    title: "Raey Tesfaye — Making things I want to exist.",
+    description:
+      "Independent founder, software builder, and product engineer. Building Andebet AI and Smoooth.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Raey Tesfaye — Making things I want to exist.",
+    description:
+      "Independent founder, software builder, and product engineer.",
+    creator: "@itsraeyyy",
   },
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
-      <head>
-        <meta name="author" content="Raey Tesfaye" />
-        <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#080808" />
-        <script
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: `(()=>{let theme='light';try{theme=localStorage.getItem('ds.theme')||localStorage.getItem('portfolio-theme')||'light'}catch{}document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:'light'})();`,
-          }}
-        />
-        <link rel="canonical" href="https://raey.work/" />
-        
-        <link rel="icon" href="/fonts/favicon.4dd602b4.cache.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/images/apple-touch-icon.c25dadaa.cache.png" />
-        <link rel="manifest" href="/site.webmanifest" />
-        <style dangerouslySetInnerHTML={{__html: `
-          :root {
-            --creative-heading-font: ${outfit.style.fontFamily}, sans-serif;
-            --creative-body-font: ${outfit.style.fontFamily}, sans-serif;
-          }
-          body * {
-            font-family: ${outfit.style.fontFamily}, sans-serif !important;
-          }
-        `}} />
-        
-        <link rel="stylesheet" href="/css/home.2e7134e3.cache.css" />
-        <link rel="stylesheet" href="/css/styles.b0af5a5c.cache.css" />
-        <link rel="stylesheet" href="/css/golden.110d1126.cache.css" />
-        <link rel="stylesheet" href="/css/typography.45c1dba2.cache.css" />
-        
-        <Script src="/js/boot.f2a2f7aa.cache.js" strategy="afterInteractive"></Script>
-        <Script src="/js/locales.140bf509.cache.js" strategy="afterInteractive"></Script>
-        <Script src="/js/recovery.5c0f6783.cache.js" strategy="afterInteractive"></Script>
-        <Script src="/js/home.ffc45fa9.cache.js" strategy="afterInteractive"></Script>
-        <Script src="/js/main.b8fe1b1a.cache.js" type="module" strategy="afterInteractive"></Script>
-        
-        <script
-          type="application/ld+json"
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: `{"@context":"https://schema.org","@type":"Person","name":"Raey Tesfaye","url":"https://raey.work/","jobTitle":"Founder / Builder","address":{"@type":"PostalAddress","addressLocality":"Addis Ababa","addressCountry":"ET"}}`
-          }}
-        />
-      </head>
-      <body suppressHydrationWarning className={outfit.className}>
-        {children}
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${lexend.variable} ${geistMono.variable}`}
+    >
+      <body
+        suppressHydrationWarning
+        className="min-h-dvh flex flex-col bg-background text-foreground font-sans bg-crosshair-canvas"
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <MotionProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-primary-foreground"
+            >
+              Skip to content
+            </a>
+            <SiteHeader />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+            <Analytics />
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

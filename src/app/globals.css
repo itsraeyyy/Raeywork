@@ -7,78 +7,122 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-teal-restrained: var(--teal-restrained);
+  --color-accent-muted: var(--accent-muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
+
+  --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 }
 
 :root {
-  --background: #FAFAF9; /* stone-50 */
-  --foreground: #0C0A09; /* stone-950 */
-  --muted: #F5F5F4; /* stone-100 */
-  --muted-foreground: #78716C; /* stone-500 */
-  --border: #E7E5E4; /* stone-200 */
-  --accent: #F5F5F4;
-  --accent-foreground: #0C0A09;
-  --teal-restrained: #0F766E; /* teal-700 */
-  --ring: #0C0A09;
-  --radius: 0.2rem;
+  --background: #FCFCFA;
+  --foreground: #141413;
+  --surface: #F4F3EF;
+  --surface-elevated: #FFFFFF;
+  --muted: #EFECE6;
+  --muted-foreground: #66635D;
+  --border: #E7E4DC;
+  --border-strong: #D0CCC0;
+  --accent: #0F766E;
+  --accent-foreground: #FCFCFA;
+  --accent-muted: rgba(15, 118, 110, 0.08);
+  --primary: #1F1E1C;
+  --primary-foreground: #FCFCFA;
+  --secondary: #EFECE6;
+  --secondary-foreground: #141413;
+  --ring: #0F766E;
 }
 
 .dark {
-  --background: #0C0A09;
-  --foreground: #FAFAF9;
-  --muted: #1C1917;
-  --muted-foreground: #A8A29E;
-  --border: #292524;
-  --accent: #1C1917;
-  --accent-foreground: #FAFAF9;
-  --teal-restrained: #14B8A6; /* teal-400 */
-  --ring: #A8A29E;
+  --background: #0B0B0A;
+  --foreground: #F4F3EF;
+  --surface: #141412;
+  --surface-elevated: #191916;
+  --muted: #1E1E1B;
+  --muted-foreground: #9D9A92;
+  --border: #252521;
+  --border-strong: #383832;
+  --accent: #2DD4BF;
+  --accent-foreground: #0B0B0A;
+  --accent-muted: rgba(45, 212, 191, 0.1);
+  --primary: #F4F3EF;
+  --primary-foreground: #0B0B0A;
+  --secondary: #1E1E1B;
+  --secondary-foreground: #F4F3EF;
+  --ring: #2DD4BF;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+
   html {
     @apply font-sans antialiased;
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    text-size-adjust: 100%;
   }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
   ::selection {
-    @apply bg-foreground text-background;
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer utilities {
-  .bg-grid {
-    background-size: 32px 32px;
-    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px),
-                      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
-  .bg-grid-small {
-    background-size: 16px 16px;
-    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px),
-                      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  }
-  .bg-grid-fine {
-    background-size: 8px 8px;
-    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px),
-                      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  }
+
   .text-balance {
     text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .editorial-measure {
+    max-width: 66ch;
+  }
+
+  .bg-crosshair-canvas {
+    background-size: 36px 36px;
+    background-image: radial-gradient(circle, var(--border-strong) 0.9px, transparent 0.9px);
   }
 }
