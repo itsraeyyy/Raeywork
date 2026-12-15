@@ -15,6 +15,7 @@ import {
   XLogo,
 } from "@phosphor-icons/react";
 import { Monogram } from "@/components/monogram";
+import { LogoContextMenu } from "@/components/logo-context-menu";
 
 const EMAIL = "itsraeyy@gmail.com";
 const TELEGRAM = "https://t.me/itsraey";
@@ -45,12 +46,14 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2.5">
-              <Monogram size={22} />
-              <span className="font-mono text-xs uppercase tracking-[0.12em] text-foreground">
-                Raey Tesfaye
-              </span>
-            </div>
+            <LogoContextMenu>
+              <div className="inline-flex items-center gap-2.5">
+                <Monogram size={22} />
+                <span className="font-mono text-xs uppercase tracking-[0.12em] text-foreground">
+                  Raey Tesfaye
+                </span>
+              </div>
+            </LogoContextMenu>
             <p className="max-w-md text-sm leading-[1.7] text-muted-foreground text-pretty">
               Independent founder, software builder, and product-minded engineer
               based in Addis Ababa, Ethiopia. Making things I want to exist.

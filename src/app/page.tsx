@@ -18,6 +18,7 @@ import { PROJECTS } from "@/lib/projects";
 import { CLIENT_ENGAGEMENTS } from "@/lib/client-work";
 import { getGitHubActivity } from "@/lib/github";
 import { Monogram } from "@/components/monogram";
+import { LogoContextMenu } from "@/components/logo-context-menu";
 import { ProjectShowcaseRow } from "@/components/project-showcase-row";
 import { GitHubActivity } from "@/components/github-activity";
 import { TechStackShowcase } from "@/components/tech-stack-showcase";
@@ -37,7 +38,9 @@ export default async function HomePage() {
           <div className="lg:col-span-7 min-w-0 space-y-7">
             <HeroReveal delay={0}>
               <div className="flex flex-wrap items-center gap-4">
-                <Monogram size={44} className="text-foreground" />
+                <LogoContextMenu>
+                  <Monogram size={44} className="text-foreground cursor-context-menu" />
+                </LogoContextMenu>
                 <div className="space-y-1.5">
                   <h1 className="text-3xl font-semibold tracking-[-0.02em] text-foreground sm:text-4xl">
                     Raey Tesfaye

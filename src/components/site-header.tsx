@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { List, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Monogram } from "@/components/monogram";
+import { LogoContextMenu } from "@/components/logo-context-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV_ITEMS = [
@@ -33,19 +34,21 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-5 min-w-0">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2.5 text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring rounded-sm"
-            aria-label="Raey Tesfaye — Home"
-          >
-            <Monogram
-              size={24}
-              className="text-foreground transition-transform duration-150 ease-out group-hover:scale-[1.03]"
-            />
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.12em]">
-              Raey<span className="text-muted-foreground">.work</span>
-            </span>
-          </Link>
+          <LogoContextMenu>
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-2.5 text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring rounded-sm"
+              aria-label="Raey Tesfaye — Home (right-click for brand assets)"
+            >
+              <Monogram
+                size={24}
+                className="text-foreground transition-transform duration-150 ease-out group-hover:scale-[1.03]"
+              />
+              <span className="font-mono text-xs font-medium uppercase tracking-[0.12em]">
+                Raey<span className="text-muted-foreground">.work</span>
+              </span>
+            </Link>
+          </LogoContextMenu>
         </div>
 
         <nav
