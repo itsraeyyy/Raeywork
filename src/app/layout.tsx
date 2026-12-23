@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Lexend, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MotionProvider } from "@/components/motion-provider";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 
 const lexend = Lexend({
@@ -89,12 +87,7 @@ export default function RootLayout({
             >
               Skip to content
             </a>
-            <SiteHeader />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-            <Analytics />
+            <SiteChrome>{children}</SiteChrome>
           </MotionProvider>
         </ThemeProvider>
       </body>

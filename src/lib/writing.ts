@@ -1,173 +1,100 @@
-import fs from "node:fs";
-import path from "node:path";
+import "server-only";
 
-export interface TocHeading {
-  id: string;
-  text: string;
-  level: 2 | 3;
+import type {
+  Article,
+  ArticleMeta,
+  LockedArticlePreview,
+  PublishedVisibility,
+} from "@/lib/cms";
+import { estimateReadingTime } from "@/lib/markdown-utils";
+import { extractHeadings } from "@/components/markdown-content";
+import { getStoredPostBySlug, listStoredPosts, type StoredPost } from "@/lib/server/cms-store";
+import { hasPrivateAccess } from "@/lib/server/auth";
+
+export type ReaderArticleResult =
+  | { state: "public"; article: Article }
+  | { state: "unlocked"; article: Article }
+  | { state: "locked"; preview: LockedArticlePreview };
+
+function readingTime(post: StoredPost): number {
+  return estimateReadingTime(post.content);
 }
 
-export interface ArticleMeta {
-  slug: string;
-  title: string;
-  description: string;
-  date: string;
-  category: string;
-  tags: string[];
-  draft: boolean;
-  readingTimeMinutes: number;
-}
-
-export interface Article extends ArticleMeta {
-  content: string;
-  headings: TocHeading[];
-}
-
-const WRITING_DIR = path.join(process.cwd(), "src", "content", "writing");
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-}
-
-function parseFrontmatter(raw: string): { data: Record<string, string | boolean | string[]>; content: string } {
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-  if (!match) {
-    return { data: {}, content: raw };
-  }
-
-  const [, fmBlock, content] = match;
-  const data: Record<string, string | boolean | string[]> = {};
-
-  for (const line of fmBlock.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const colonIdx = trimmed.indexOf(":");
-    if (colonIdx === -1) continue;
-
-    const key = trimmed.slice(0, colonIdx).trim();
-    const value = trimmed.slice(colonIdx + 1).trim();
-
-    if (value === "true") {
-      data[key] = true;
-    } else if (value === "false") {
-      data[key] = false;
-    } else if (value.startsWith("[") && value.endsWith("]")) {
-      data[key] = value
-        .slice(1, -1)
-        .split(",")
-        .map((item) => item.trim().replace(/^["']|["']$/g, ""))
-        .filter(Boolean);
-    } else {
-      data[key] = value.replace(/^["']|["']$/g, "");
-    }
-  }
-
-  return { data, content: content.trim() };
-}
-
-function extractHeadings(markdown: string): TocHeading[] {
-  const headings: TocHeading[] = [];
-  const lines = markdown.split(/\r?\n/);
-  let inCodeBlock = false;
-
-  for (const line of lines) {
-    if (line.trim().startsWith("```")) {
-      inCodeBlock = !inCodeBlock;
-      continue;
-    }
-    if (inCodeBlock) continue;
-
-    const h2 = line.match(/^##\s+(.+)$/);
-    if (h2) {
-      const text = h2[1].trim();
-      headings.push({ id: slugify(text), text, level: 2 });
-      continue;
-    }
-    const h3 = line.match(/^###\s+(.+)$/);
-    if (h3) {
-      const text = h3[1].trim();
-      headings.push({ id: slugify(text), text, level: 3 });
-    }
-  }
-
-  return headings;
-}
-
-function estimateReadingTime(markdown: string): number {
-  const words = markdown
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/[#*_`>\-\[\]()]/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 220));
-}
-
-export function getAllArticles(options?: { includeDrafts?: boolean }): ArticleMeta[] {
-  if (!fs.existsSync(WRITING_DIR)) return [];
-
-  const files = fs
-    .readdirSync(WRITING_DIR)
-    .filter((f) => (f.endsWith(".md") || f.endsWith(".mdx")) && f.toLowerCase() !== "readme.md");
-
-  const articles: ArticleMeta[] = [];
-
-  for (const file of files) {
-    const slug = file.replace(/\.(md|mdx)$/, "");
-    const raw = fs.readFileSync(path.join(WRITING_DIR, file), "utf8");
-    const { data, content } = parseFrontmatter(raw);
-    const isDraft = Boolean(data.draft);
-
-    if (isDraft && !options?.includeDrafts) continue;
-
-    articles.push({
-      slug,
-      title: String(data.title || slug),
-      description: String(data.description || ""),
-      date: String(data.date || "2026-01-01"),
-      category: String(data.category || "Essay"),
-      tags: Array.isArray(data.tags) ? data.tags : [],
-      draft: isDraft,
-      readingTimeMinutes: estimateReadingTime(content),
-    });
-  }
-
-  return articles.sort((a, b) => (a.date < b.date ? 1 : -1));
-}
-
-export function getArticleBySlug(slug: string, options?: { includeDrafts?: boolean }): Article | null {
-  if (!fs.existsSync(WRITING_DIR)) return null;
-
-  const candidates = [`${slug}.md`, `${slug}.mdx`];
-  const file = candidates.find((c) => fs.existsSync(path.join(WRITING_DIR, c)));
-  if (!file) return null;
-
-  const raw = fs.readFileSync(path.join(WRITING_DIR, file), "utf8");
-  const { data, content } = parseFrontmatter(raw);
-  const isDraft = Boolean(data.draft);
-
-  if (isDraft && !options?.includeDrafts) return null;
-
+function toArticleMeta(post: StoredPost): ArticleMeta {
   return {
-    slug,
-    title: String(data.title || slug),
-    description: String(data.description || ""),
-    date: String(data.date || "2026-01-01"),
-    category: String(data.category || "Essay"),
-    tags: Array.isArray(data.tags) ? data.tags : [],
-    draft: isDraft,
-    readingTimeMinutes: estimateReadingTime(content),
-    content,
-    headings: extractHeadings(content),
+    id: post.id,
+    slug: post.slug,
+    title: post.title,
+    description: post.description,
+    date: post.date,
+    category: post.category,
+    tags: [...post.tags],
+    coverImage: post.coverImage || null,
+    visibility: post.visibility as PublishedVisibility,
+    readingTimeMinutes: readingTime(post),
+    updatedAt: post.updatedAt,
   };
 }
 
-export function getRelatedArticles(currentSlug: string, limit = 2): ArticleMeta[] {
-  return getAllArticles()
-    .filter((a) => a.slug !== currentSlug)
-    .slice(0, limit);
+function toArticle(post: StoredPost): Article {
+  return {
+    ...toArticleMeta(post),
+    content: post.content,
+    headings: extractHeadings(post.content),
+  };
+}
+
+function byNewest(a: StoredPost, b: StoredPost): number {
+  return b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt);
+}
+
+/**
+ * Public archive feed: only posts explicitly marked public ever leave here.
+ * Drafts and password-protected posts are never returned.
+ */
+export async function getAllArticles(): Promise<ArticleMeta[]> {
+  const posts = await listStoredPosts();
+  return posts
+    .filter((post) => post.visibility === "public")
+    .sort(byNewest)
+    .map(toArticleMeta);
+}
+
+/**
+ * Reader-facing lookup used by /writing/[slug]. For a locked private post,
+ * only a minimal preview is returned; content and description are withheld
+ * until the signed unlock cookie is present.
+ */
+export async function getReaderArticle(slug: string): Promise<ReaderArticleResult | null> {
+  const post = await getStoredPostBySlug(slug);
+  if (!post || post.visibility === "draft") return null;
+
+  if (post.visibility === "private") {
+    const unlocked = await hasPrivateAccess(post);
+    if (!unlocked) {
+      return {
+        state: "locked",
+        preview: {
+          slug: post.slug,
+          title: post.title,
+          date: post.date,
+          category: post.category,
+          readingTimeMinutes: readingTime(post),
+        },
+      };
+    }
+    return { state: "unlocked", article: toArticle(post) };
+  }
+
+  return { state: "public", article: toArticle(post) };
+}
+
+export async function getRelatedArticles(currentSlug: string, limit = 2): Promise<ArticleMeta[]> {
+  const articles = await getAllArticles();
+  const current = articles.find((article) => article.slug === currentSlug);
+  const others = articles.filter((article) => article.slug !== currentSlug);
+  if (!current) return others.slice(0, limit);
+  const sameCategory = others.filter((article) => article.category === current.category);
+  const rest = others.filter((article) => article.category !== current.category);
+  return [...sameCategory, ...rest].slice(0, limit);
 }

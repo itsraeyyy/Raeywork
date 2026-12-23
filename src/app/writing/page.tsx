@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { getAllArticles } from "@/lib/writing";
+import { formatShortDate } from "@/lib/cms";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -9,8 +12,8 @@ export const metadata: Metadata = {
     "Essays, technical notes, and founder observations by Raey Tesfaye on software engineering, AI, product design, and Ethiopian technology.",
 };
 
-export default function WritingPage() {
-  const articles = getAllArticles();
+export default async function WritingPage() {
+  const articles = await getAllArticles();
 
   return (
     <div className="divide-y divide-border">
@@ -24,6 +27,11 @@ export default function WritingPage() {
         <p className="mt-5 max-w-2xl text-base leading-[1.6] text-muted-foreground text-pretty">
           Essays, technical breakdowns, and lessons from building in Addis Ababa.
         </p>
+        {articles.length > 0 && (
+          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground tabular-nums">
+            {articles.length} {articles.length === 1 ? "essay" : "essays"} · Updated regularly
+          </p>
+        )}
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
@@ -36,7 +44,7 @@ export default function WritingPage() {
                 className="group grid grid-cols-1 gap-4 py-7 transition-colors hover:bg-surface/40 px-3 -mx-3 rounded-sm md:grid-cols-12 md:items-baseline"
               >
                 <div className="md:col-span-3 font-mono text-xs text-muted-foreground tabular-nums">
-                  {article.date}
+                  <time dateTime={article.date}>{formatShortDate(article.date)}</time>
                 </div>
                 <div className="md:col-span-7 space-y-1.5">
                   <h2 className="font-serif text-2xl text-foreground group-hover:text-accent transition-colors">

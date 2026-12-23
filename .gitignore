@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local CMS content database (posts, drafts, password hashes)
+/data/
 
 # vercel
 .vercel

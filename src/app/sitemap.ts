@@ -3,9 +3,12 @@ import { PROJECTS } from "@/lib/projects";
 import { CLIENT_ENGAGEMENTS } from "@/lib/client-work";
 import { getAllArticles } from "@/lib/writing";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://raey.work";
   const now = new Date();
+  const articles = await getAllArticles();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     "",
@@ -35,9 +38,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const articleRoutes: MetadataRoute.Sitemap = getAllArticles().map((a) => ({
+  const articleRoutes: MetadataRoute.Sitemap = articles.map((a) => ({
     url: `${base}/writing/${a.slug}`,
-    lastModified: new Date(a.date),
+    lastModified: new Date(a.updatedAt || a.date),
     changeFrequency: "monthly",
     priority: 0.7,
   }));
