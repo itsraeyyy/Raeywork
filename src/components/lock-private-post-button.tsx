@@ -24,12 +24,12 @@ export function LockPrivatePostButton({ slug }: { slug: string }) {
       type="button"
       onClick={lock}
       disabled={pending}
-      className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border bg-background px-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {pending ? (
         <LoaderCircle className="size-3 animate-spin" strokeWidth={2} aria-hidden="true" />
       ) : (
-        <Lock className="size-3" strokeWidth={2} aria-hidden="true" />
+        <Lock className="size-3" strokeWidth={1.9} aria-hidden="true" />
       )}
       <span>{pending ? "Locking…" : "Lock post"}</span>
     </button>

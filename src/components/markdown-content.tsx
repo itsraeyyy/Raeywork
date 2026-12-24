@@ -59,11 +59,19 @@ function renderInline(tokens: Token[] | undefined, keyPrefix: string): React.Rea
       }
       case "strong": {
         const strong = token as Tokens.Strong;
-        return <strong key={key}>{renderInline(strong.tokens, key)}</strong>;
+        return (
+          <strong key={key} className="font-semibold text-foreground">
+            {renderInline(strong.tokens, key)}
+          </strong>
+        );
       }
       case "em": {
         const em = token as Tokens.Em;
-        return <em key={key}>{renderInline(em.tokens, key)}</em>;
+        return (
+          <em key={key} className="italic">
+            {renderInline(em.tokens, key)}
+          </em>
+        );
       }
       case "del": {
         const del = token as Tokens.Del;
@@ -71,7 +79,7 @@ function renderInline(tokens: Token[] | undefined, keyPrefix: string): React.Rea
       }
       case "codespan": {
         return (
-          <code key={key} className="rounded-[3px] border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.84em] text-foreground">
+          <code key={key} className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.84em] text-foreground">
             {(token as Tokens.Codespan).text}
           </code>
         );
@@ -112,7 +120,7 @@ function renderInline(tokens: Token[] | undefined, keyPrefix: string): React.Rea
             alt={image.text}
             title={image.title ?? undefined}
             loading="lazy"
-            className="my-6 w-full rounded-md border border-border"
+            className="my-8 w-full rounded-lg border border-border"
           />
         );
       }
@@ -145,21 +153,21 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
         const depth = Math.min(Math.max(heading.depth, 1), 6);
         if (depth === 1) {
           return (
-            <h1 key={key} id={id} className="mt-12 mb-5 scroll-mt-24 font-serif text-3xl leading-[1.15] tracking-[-0.02em] text-foreground sm:text-4xl">
+            <h1 key={key} id={id} className="mt-12 mb-4 scroll-mt-24 font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-foreground sm:text-4xl">
               {children}
             </h1>
           );
         }
         if (depth === 2) {
           return (
-            <h2 key={key} id={id} className="mt-12 mb-4 scroll-mt-24 border-t border-border pt-8 font-serif text-2xl leading-[1.2] tracking-[-0.01em] text-foreground sm:text-[2rem]">
+            <h2 key={key} id={id} className="mt-11 mb-3.5 scroll-mt-24 font-serif text-[1.65rem] font-medium leading-[1.22] tracking-[-0.015em] text-foreground sm:text-[1.85rem]">
               {children}
             </h2>
           );
         }
         if (depth === 3) {
           return (
-            <h3 key={key} id={id} className="mt-8 mb-3 scroll-mt-24 font-sans text-lg font-semibold leading-snug text-foreground">
+            <h3 key={key} id={id} className="mt-8 mb-2.5 scroll-mt-24 font-serif text-[1.3rem] font-medium leading-snug text-foreground">
               {children}
             </h3>
           );
@@ -169,7 +177,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
           {
             key,
             id,
-            className: "mt-7 mb-2 scroll-mt-24 font-sans text-base font-semibold text-foreground",
+            className: "mt-7 mb-2 scroll-mt-24 font-serif text-[1.1rem] font-medium text-foreground",
           },
           children,
         );
@@ -177,7 +185,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
       case "paragraph": {
         const paragraph = token as Tokens.Paragraph;
         return (
-          <p key={key} className="my-5 text-[1.04rem] leading-[1.82] text-muted-foreground text-pretty sm:text-[1.075rem]">
+          <p key={key} className="my-5 font-serif text-[18px] leading-[1.78] tracking-[-0.003em] text-foreground/85 text-pretty sm:text-[19px]">
             {renderInline(paragraph.tokens, key)}
           </p>
         );
@@ -185,7 +193,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
       case "blockquote": {
         const quote = token as Tokens.Blockquote;
         return (
-          <blockquote key={key} className="my-7 border-l-2 border-accent pl-5 font-serif text-xl italic leading-[1.55] text-foreground [&>p]:my-2 [&>p]:text-foreground">
+          <blockquote key={key} className="my-8 border-l-2 border-accent/60 pl-6 font-serif text-[1.2rem] italic leading-[1.65] text-foreground/85 [&>p]:my-2 [&>p]:text-foreground/85">
             {renderBlocks(quote.tokens, key, headingSlug)}
           </blockquote>
         );
@@ -194,14 +202,13 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
         const code = token as Tokens.Code;
         const lang = (code.lang || "code").split(/\s+/)[0];
         return (
-          <div key={key} className="my-7 overflow-hidden rounded-md border border-border bg-surface">
+          <div key={key} className="my-7 overflow-hidden rounded-lg border border-border bg-surface/60">
             <div className="flex items-center justify-between border-b border-border px-4 py-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
                 {lang}
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground/70">code</span>
             </div>
-            <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-[1.75] text-foreground">
+            <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-[1.75] text-foreground/90">
               <code>{code.text}</code>
             </pre>
           </div>
@@ -235,13 +242,13 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
         if (list.ordered) {
           const start = typeof list.start === "number" ? list.start : undefined;
           return (
-            <ol key={key} start={start} className="my-5 list-decimal space-y-2 pl-5 text-[1.04rem] leading-[1.78] text-muted-foreground marker:font-mono marker:text-sm marker:text-accent sm:text-[1.075rem]">
+            <ol key={key} start={start} className="my-5 list-decimal space-y-2 pl-5 font-serif text-[18px] leading-[1.75] text-foreground/85 marker:text-muted-foreground sm:text-[19px]">
               {items}
             </ol>
           );
         }
         return (
-          <ul key={key} className="my-5 list-disc space-y-2 pl-5 text-[1.04rem] leading-[1.78] text-muted-foreground marker:text-accent sm:text-[1.075rem]">
+          <ul key={key} className="my-5 list-disc space-y-2 pl-5 font-serif text-[18px] leading-[1.75] text-foreground/85 marker:text-muted-foreground sm:text-[19px]">
             {items}
           </ul>
         );
@@ -252,15 +259,15 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
       case "table": {
         const table = token as Tokens.Table;
         return (
-          <div key={key} className="my-7 overflow-x-auto rounded-md border border-border">
-            <table className="w-full border-collapse text-left text-sm">
+          <div key={key} className="my-8 overflow-x-auto rounded-lg border border-border">
+            <table className="w-full border-collapse text-left font-sans text-sm">
               <thead className="bg-surface">
                 <tr>
                   {table.header.map((cell, cellIndex) => (
                     <th
                       key={`${key}-h${cellIndex}`}
                       style={{ textAlign: cell.align ?? undefined }}
-                      className="border-b border-border px-4 py-3 font-sans text-xs font-semibold uppercase tracking-[0.04em] text-foreground"
+                      className="border-b border-border px-4 py-3 text-xs font-semibold text-foreground"
                     >
                       {renderInline(cell.tokens, `${key}-h${cellIndex}`)}
                     </th>
@@ -274,7 +281,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
                       <td
                         key={`${key}-r${rowIndex}c${cellIndex}`}
                         style={{ textAlign: cell.align ?? undefined }}
-                        className="px-4 py-3 align-top leading-relaxed text-muted-foreground"
+                        className="px-4 py-3 align-top leading-relaxed text-foreground/80"
                       >
                         {renderInline(cell.tokens, `${key}-r${rowIndex}c${cellIndex}`)}
                       </td>
@@ -304,7 +311,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
           );
         }
         return generic.raw ? (
-          <p key={key} className="my-4 text-[1.04rem] leading-[1.8] text-muted-foreground">
+          <p key={key} className="my-4 font-serif text-[18px] leading-[1.78] text-foreground/85 sm:text-[19px]">
             {generic.raw}
           </p>
         ) : null;
