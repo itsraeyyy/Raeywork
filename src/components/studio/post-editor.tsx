@@ -33,9 +33,14 @@ import {
   SquareCode,
   Trash2,
   TriangleAlert,
+  Upload,
   X,
 } from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
+import {
+  ACCEPTED_IMAGE_TYPES,
+  MAX_IMAGE_UPLOAD_LABEL,
+} from "@/lib/media";
 import { cn } from "@/lib/utils";
 import {
   formatArticleDate,
@@ -51,6 +56,7 @@ import {
 } from "@/lib/markdown-utils";
 import {
   applyMarkdownAction,
+  insertMarkdownImage,
   type MarkdownAction,
 } from "@/lib/editor-format";
 
@@ -58,6 +64,42 @@ const MIN_PASSWORD = 8;
 const AUTOSAVE_DELAY = 1100;
 
 type EditorMode = "write" | "preview" | "split";
+type EditorToast = { message: string; tone?: "success" | "error" };
+type SelectionSnapshot = { start: number; end: number; text: string };
+
+function altTextFromFilename(name: string): string {
+  const base = name
+    .replace(/\.[^.]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return base || "Image";
+}
+
+async function uploadImageFile(file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await fetch("/api/studio/media", {
+    method: "POST",
+    body: formData,
+  });
+  if (response.status === 401) {
+    window.location.assign("/studio/login");
+    throw new Error("Your studio session expired. Sign in and try again.");
+  }
+  const data = (await response.json().catch(() => null)) as
+    | { media?: { url?: string }; error?: string }
+    | null;
+  if (!response.ok || !data?.media?.url) {
+    throw new Error(data?.error || "Couldn't attach that image. Please try again.");
+  }
+  return data.media.url;
+}
+
+function partitionImageFiles(files: File[]): { images: File[]; rejected: boolean } {
+  const images = files.filter((file) => !file.type || file.type.startsWith("image/"));
+  return { images, rejected: images.length !== files.length };
+}
 
 interface EditorFields {
   title: string;
@@ -192,7 +234,7 @@ const TOOLBAR_GROUPS: Array<
   ],
   [
     { action: "link", label: "Link", shortcut: "Ctrl+K", icon: Link2 },
-    { action: "image", label: "Image", icon: ImagePlus },
+    { action: "image", label: "Attach image", icon: ImagePlus },
     { action: "hr", label: "Divider", icon: Minus },
   ],
 ];
@@ -228,22 +270,36 @@ function ToolbarButton({
   shortcut,
   icon: Icon,
   onClick,
+  busy = false,
+  disabled = false,
 }: {
   label: string;
   shortcut?: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   onClick: () => void;
+  busy?: boolean;
+  disabled?: boolean;
 }) {
+  const unavailable = busy || disabled;
   return (
     <button
       type="button"
       title={shortcut ? `${label} (${shortcut})` : label}
       aria-label={shortcut ? `${label} (${shortcut})` : label}
+      aria-busy={busy || undefined}
+      disabled={unavailable}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className="inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring active:scale-[0.96]"
+      className={cn(
+        "inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring active:scale-[0.96]",
+        unavailable && "cursor-not-allowed opacity-45 hover:bg-transparent hover:text-muted-foreground active:scale-100",
+      )}
     >
-      <Icon className="size-4" strokeWidth={1.75} />
+      {busy ? (
+        <LoaderCircle className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+      ) : (
+        <Icon className="size-4" strokeWidth={1.75} />
+      )}
     </button>
   );
 }
@@ -322,7 +378,10 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
   const [panelOpen, setPanelOpen] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
-  const [toast, setToast] = React.useState<string | null>(null);
+  const [toast, setToast] = React.useState<EditorToast | null>(null);
+  const [uploadingContentImages, setUploadingContentImages] = React.useState(false);
+  const [uploadingCoverImage, setUploadingCoverImage] = React.useState(false);
+  const [dragActive, setDragActive] = React.useState(false);
 
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
@@ -333,6 +392,9 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
   const descriptionRef = React.useRef<HTMLTextAreaElement>(null);
   const contentRef = React.useRef<HTMLTextAreaElement>(null);
   const passwordRef = React.useRef<HTMLInputElement>(null);
+  const contentFileInputRef = React.useRef<HTMLInputElement>(null);
+  const coverFileInputRef = React.useRef<HTMLInputElement>(null);
+  const pendingContentSelectionRef = React.useRef<SelectionSnapshot | null>(null);
 
   const words = React.useMemo(() => countWords(form.content), [form.content]);
   const readingMinutes = React.useMemo(() => estimateReadingTime(form.content), [form.content]);
@@ -436,7 +498,10 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
 
   React.useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2400);
+    const timer = window.setTimeout(
+      () => setToast(null),
+      toast.tone === "error" ? 4200 : 2400,
+    );
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -540,6 +605,136 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
     });
   }
 
+  function currentContentSelection(): SelectionSnapshot {
+    const element = contentRef.current;
+    const value = element?.value ?? form.content;
+    const start = Math.max(0, Math.min(element?.selectionStart ?? value.length, value.length));
+    const end = Math.max(start, Math.min(element?.selectionEnd ?? value.length, value.length));
+    return { start, end, text: value.slice(start, end) };
+  }
+
+  function handlePickContentImage() {
+    if (uploadingContentImages) return;
+    pendingContentSelectionRef.current = currentContentSelection();
+    contentFileInputRef.current?.click();
+  }
+
+  async function attachContentImages(files: File[], snapshot?: SelectionSnapshot) {
+    if (files.length === 0 || uploadingContentImages) return;
+    setUploadingContentImages(true);
+    try {
+      const urls = await Promise.all(files.map((file) => uploadImageFile(file)));
+      const element = contentRef.current;
+      const currentValue = element?.value ?? form.content;
+      const initial = snapshot ?? currentContentSelection();
+      let nextValue = currentValue;
+      let cursorStart = Math.max(0, Math.min(initial.start, currentValue.length));
+      let cursorEnd = Math.max(cursorStart, Math.min(initial.end, currentValue.length));
+
+      urls.forEach((url, index) => {
+        const file = files[index];
+        const alt =
+          files.length === 1 && initial.text.trim()
+            ? initial.text
+            : altTextFromFilename(file.name);
+        const result = insertMarkdownImage(nextValue, cursorStart, cursorEnd, url, alt);
+        nextValue = result.value;
+        cursorStart = result.selectionStart;
+        cursorEnd = result.selectionEnd;
+      });
+
+      updateField("content", nextValue);
+      setToast({
+        message:
+          urls.length === 1
+            ? "Image attached to post"
+            : `${urls.length} images attached to post`,
+      });
+      window.requestAnimationFrame(() => {
+        const node = contentRef.current;
+        if (!node) return;
+        node.focus();
+        node.setSelectionRange(cursorStart, cursorEnd);
+      });
+    } catch (error) {
+      setToast({
+        message: error instanceof Error ? error.message : "Couldn't attach that image.",
+        tone: "error",
+      });
+    } finally {
+      setUploadingContentImages(false);
+    }
+  }
+
+  function handleContentFileInputChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    const snapshot = pendingContentSelectionRef.current ?? undefined;
+    pendingContentSelectionRef.current = null;
+    event.target.value = "";
+    if (files.length > 0) void attachContentImages(files, snapshot);
+  }
+
+  function handleContentPaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const files = Array.from(event.clipboardData.files);
+    if (files.length === 0) return;
+    const { images, rejected } = partitionImageFiles(files);
+    if (images.length === 0 && !rejected) return;
+    if (rejected) {
+      event.preventDefault();
+      setToast({ message: "Only image files can be attached.", tone: "error" });
+      return;
+    }
+    event.preventDefault();
+    void attachContentImages(images, currentContentSelection());
+  }
+
+  function handleContentDragOver(event: React.DragEvent<HTMLTextAreaElement>) {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    if (!dragActive) setDragActive(true);
+  }
+
+  function handleContentDrop(event: React.DragEvent<HTMLTextAreaElement>) {
+    setDragActive(false);
+    const files = Array.from(event.dataTransfer.files);
+    if (files.length === 0) return;
+    event.preventDefault();
+    const { images, rejected } = partitionImageFiles(files);
+    if (rejected) {
+      setToast({ message: "Only image files can be attached.", tone: "error" });
+      return;
+    }
+    void attachContentImages(images, currentContentSelection());
+  }
+
+  async function attachCoverImage(file: File) {
+    if (uploadingCoverImage) return;
+    if (file.type && !file.type.startsWith("image/")) {
+      setToast({ message: "Only image files can be attached.", tone: "error" });
+      return;
+    }
+    setUploadingCoverImage(true);
+    try {
+      const url = await uploadImageFile(file);
+      updateField("coverImage", url);
+      setToast({ message: "Cover image attached" });
+    } catch (error) {
+      setToast({
+        message: error instanceof Error ? error.message : "Couldn't attach that image.",
+        tone: "error",
+      });
+    } finally {
+      setUploadingCoverImage(false);
+    }
+  }
+
+  function handleCoverFileInputChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) void attachCoverImage(file);
+  }
+
   function handleContentKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
     const key = event.key.toLowerCase();
@@ -581,7 +776,7 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
       return false;
     }
     if (!dirty) {
-      setToast("Everything is already saved");
+      setToast({ message: "Everything is already saved" });
       return true;
     }
     return performSave();
@@ -604,9 +799,12 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/writing/${post.slug}`);
       setCopied(true);
-      setToast("Post link copied to clipboard");
+      setToast({ message: "Post link copied to clipboard" });
     } catch {
-      setToast("Couldn't copy the link. Open the post and copy the URL instead.");
+      setToast({
+        message: "Couldn't copy the link. Open the post and copy the URL instead.",
+        tone: "error",
+      });
     }
   }
 
@@ -906,6 +1104,17 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
 
                 <div className={cn("mt-7", mode === "split" && "grid grid-cols-1 gap-6 md:grid-cols-2")}>
                   <div className="min-w-0">
+                    <input
+                      ref={contentFileInputRef}
+                      type="file"
+                      accept={ACCEPTED_IMAGE_TYPES}
+                      multiple
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="sr-only"
+                      onChange={handleContentFileInputChange}
+                    />
+
                     {/* Sticky formatting toolbar */}
                     <div className="sticky top-0 z-20 -mx-1 bg-background/95 px-1 py-2 backdrop-blur-sm">
                       <div
@@ -918,15 +1127,24 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                             {groupIndex > 0 && (
                               <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
                             )}
-                            {group.map((item) => (
-                              <ToolbarButton
-                                key={item.action}
-                                label={item.label}
-                                shortcut={item.shortcut}
-                                icon={item.icon}
-                                onClick={() => handleFormat(item.action)}
-                              />
-                            ))}
+                            {group.map((item) => {
+                              const isImageAction = item.action === "image";
+                              return (
+                                <ToolbarButton
+                                  key={item.action}
+                                  label={item.label}
+                                  shortcut={item.shortcut}
+                                  icon={item.icon}
+                                  busy={isImageAction && uploadingContentImages}
+                                  disabled={isImageAction && uploadingContentImages}
+                                  onClick={
+                                    isImageAction
+                                      ? handlePickContentImage
+                                      : () => handleFormat(item.action)
+                                  }
+                                />
+                              );
+                            })}
                           </React.Fragment>
                         ))}
                         <span className="ml-auto hidden items-center gap-1.5 pr-1.5 font-mono text-[9px] uppercase tracking-[0.07em] text-muted-foreground/70 lg:inline-flex">
@@ -943,14 +1161,21 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                         resizeTextarea(event.currentTarget, mode === "split" ? 360 : 420)
                       }
                       onKeyDown={handleContentKeyDown}
+                      onPaste={handleContentPaste}
+                      onDragOver={handleContentDragOver}
+                      onDragLeave={() => setDragActive(false)}
+                      onDrop={handleContentDrop}
                       rows={11}
                       spellCheck
                       placeholder="Start writing…"
                       aria-label="Post content"
-                      className="block min-h-[420px] w-full resize-none rounded-b-lg border border-t-0 border-border bg-surface-elevated px-5 py-5 text-[1.02rem] leading-[1.85] text-foreground/90 outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-accent/50 sm:px-7 sm:py-6"
+                      className={cn(
+                        "block min-h-[420px] w-full resize-none rounded-b-lg border border-t-0 border-border bg-surface-elevated px-5 py-5 text-[1.02rem] leading-[1.85] text-foreground/90 outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-accent/50 sm:px-7 sm:py-6",
+                        dragActive && "border-accent bg-accent-muted/30 ring-2 ring-accent/15",
+                      )}
                     />
                     <p className="mt-2.5 px-1 text-[11px] leading-relaxed text-muted-foreground/75">
-                      Markdown supported — select text and use the toolbar, or type directly. Changes save automatically.
+                      Markdown supported. Attach images with the image button, paste, or drop them here. Changes save automatically.
                     </p>
                   </div>
 
@@ -1291,16 +1516,69 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                 <label htmlFor="post-cover" className={LABEL_CLASS}>
                   Cover image <span className="font-normal text-muted-foreground">(optional)</span>
                 </label>
+                {previewCover && (
+                  <div className="mb-2.5 overflow-hidden rounded-md border border-border bg-surface">
+                    {/* Covers can be uploaded media or external URLs. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={previewCover}
+                      alt="Cover preview"
+                      className="aspect-[16/9] w-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => coverFileInputRef.current?.click()}
+                    disabled={uploadingCoverImage}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[11px] font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    {uploadingCoverImage ? (
+                      <LoaderCircle className="size-3.5 animate-spin" strokeWidth={1.9} aria-hidden="true" />
+                    ) : (
+                      <Upload className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                    <span>
+                      {uploadingCoverImage
+                        ? "Uploading…"
+                        : form.coverImage.trim()
+                          ? "Replace cover"
+                          : "Upload cover"}
+                    </span>
+                  </button>
+                  {form.coverImage.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => updateField("coverImage", "")}
+                      disabled={uploadingCoverImage}
+                      className="inline-flex h-8 items-center rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      Remove
+                    </button>
+                  )}
+                  <input
+                    ref={coverFileInputRef}
+                    type="file"
+                    accept={ACCEPTED_IMAGE_TYPES}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="sr-only"
+                    onChange={handleCoverFileInputChange}
+                  />
+                </div>
                 <input
                   id="post-cover"
                   value={form.coverImage}
                   onChange={(event) => updateField("coverImage", event.target.value)}
                   maxLength={500}
-                  placeholder="https://… or /images/cover.jpg"
+                  placeholder="https://… or upload above"
                   spellCheck={false}
-                  className={cn(INPUT_CLASS, "font-mono text-xs")}
+                  className={cn(INPUT_CLASS, "mt-2.5 font-mono text-xs")}
                 />
-                <p className={HINT_CLASS}>Shown at the top of the post. Use an https:// URL or a path from /public.</p>
+                <p className={HINT_CLASS}>
+                  Shown at the top of the post and in link previews. JPEG, PNG, WebP, GIF, or AVIF up to {MAX_IMAGE_UPLOAD_LABEL}.
+                </p>
               </div>
             </div>
 
@@ -1415,12 +1693,21 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
 
       {toast && (
         <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-[80] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-primary px-4 py-2.5 text-xs font-medium text-primary-foreground shadow-xl"
+          role={toast.tone === "error" ? "alert" : "status"}
+          aria-live={toast.tone === "error" ? "assertive" : "polite"}
+          className={cn(
+            "fixed bottom-6 left-1/2 z-[80] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-medium shadow-xl",
+            toast.tone === "error"
+              ? "border-red-500/30 bg-red-600 text-white"
+              : "border-border bg-primary text-primary-foreground",
+          )}
         >
-          <Check className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-          <span>{toast}</span>
+          {toast.tone === "error" ? (
+            <CircleAlert className="size-3.5 shrink-0" strokeWidth={2.1} aria-hidden="true" />
+          ) : (
+            <Check className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+          )}
+          <span>{toast.message}</span>
         </div>
       )}
     </div>

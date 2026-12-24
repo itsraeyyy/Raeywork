@@ -6,6 +6,8 @@ import path from "node:path";
 import type { PostVisibility } from "@/lib/cms";
 import { slugify } from "@/lib/markdown-utils";
 import { hashSecret } from "@/lib/server/passwords";
+import { deleteMediaByName, extractMediaNames } from "@/lib/server/media";
+import { databaseFilePath } from "@/lib/server/storage";
 
 export interface StoredPost {
   id: string;
@@ -67,14 +69,6 @@ export class CmsValidationError extends Error {
 
 const WRITING_DIR = path.join(process.cwd(), "src", "content", "writing");
 const MIN_PASSWORD_LENGTH = 8;
-
-function databaseFilePath(): string {
-  const configured = process.env.CMS_DATA_FILE?.trim();
-  if (!configured) return path.join(process.cwd(), "data", "cms.json");
-  return path.isAbsolute(configured)
-    ? configured
-    : path.join(/* turbopackIgnore: true */ process.cwd(), configured);
-}
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -361,10 +355,25 @@ export async function updateStoredPost(id: string, input: UpdateStoredPostInput)
 export async function deleteStoredPost(id: string): Promise<boolean> {
   return enqueueMutation(async () => {
     const database = await loadDatabase();
-    const before = database.posts.length;
+    const removed = database.posts.find((post) => post.id === id);
+    if (!removed) return false;
     database.posts = database.posts.filter((post) => post.id !== id);
-    if (database.posts.length === before) return false;
     persistDatabase(database);
+
+    const candidates = new Set([
+      ...extractMediaNames(removed.content),
+      ...extractMediaNames(removed.coverImage),
+    ]);
+    if (candidates.size > 0) {
+      const referencedElsewhere = new Set<string>();
+      for (const post of database.posts) {
+        for (const name of extractMediaNames(post.content)) referencedElsewhere.add(name);
+        for (const name of extractMediaNames(post.coverImage)) referencedElsewhere.add(name);
+      }
+      for (const name of candidates) {
+        if (!referencedElsewhere.has(name)) await deleteMediaByName(name);
+      }
+    }
     return true;
   });
 }

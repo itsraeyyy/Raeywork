@@ -92,6 +92,59 @@ function applyLinePrefix(
   };
 }
 
+function clampSelection(value: string, rawStart: number, rawEnd: number) {
+  const start = Math.max(0, Math.min(rawStart, value.length));
+  const end = Math.max(start, Math.min(rawEnd, value.length));
+  return { start, end };
+}
+
+function imageAltText(alt: string): string {
+  const cleaned = alt
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[[\]\\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 140);
+  return cleaned || "Image";
+}
+
+/**
+ * Inserts an uploaded image as its own Markdown block at the selection,
+ * reusing selected text as the alt text when present.
+ */
+export function insertMarkdownImage(
+  value: string,
+  rawStart: number,
+  rawEnd: number,
+  url: string,
+  alt: string,
+): MarkdownEditResult {
+  const { start, end } = clampSelection(value, rawStart, rawEnd);
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+  const prefix =
+    before.length === 0 || before.endsWith("\n\n")
+      ? ""
+      : before.endsWith("\n")
+        ? "\n"
+        : "\n\n";
+  const suffix =
+    after.length === 0
+      ? "\n"
+      : after.startsWith("\n\n")
+        ? ""
+        : after.startsWith("\n")
+          ? "\n"
+          : "\n\n";
+  const insertion = `${prefix}![${imageAltText(alt)}](${url})${suffix}`;
+  const cursor = start + insertion.length;
+  return {
+    value: before + insertion + after,
+    selectionStart: cursor,
+    selectionEnd: cursor,
+  };
+}
+
 export function applyMarkdownAction(
   value: string,
   rawStart: number,
