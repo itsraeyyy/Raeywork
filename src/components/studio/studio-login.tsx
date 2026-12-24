@@ -76,7 +76,7 @@ export function StudioLogin({ status }: { status: StudioAuthStatusProp }) {
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-sm">
           <div className="mb-6">
-            <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.02em] text-foreground">
+            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[1.75rem]">
               Welcome back.
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">

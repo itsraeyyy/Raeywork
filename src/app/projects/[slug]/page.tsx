@@ -69,7 +69,7 @@ export default async function ProjectCaseStudyPage({
           </span>
         </div>
 
-        <h1 className="font-serif text-4xl leading-[1.08] tracking-[-0.02em] text-foreground sm:text-6xl">
+        <h1 className="font-sans text-4xl leading-[1.08] tracking-[-0.02em] text-foreground sm:text-6xl">
           {project.name}
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground text-pretty">

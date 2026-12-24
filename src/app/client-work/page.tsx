@@ -23,7 +23,7 @@ export default function ClientWorkPage() {
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
           02 / Client &amp; Organizational Work
         </span>
-        <h1 className="mt-3 max-w-3xl font-serif text-4xl leading-[1.08] tracking-[-0.02em] text-foreground sm:text-6xl">
+        <h1 className="mt-3 max-w-3xl font-sans text-4xl leading-[1.08] tracking-[-0.02em] text-foreground sm:text-6xl">
           Public platforms and internal operational software.
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-[1.6] text-muted-foreground text-pretty">
@@ -42,7 +42,7 @@ export default function ClientWorkPage() {
               <span aria-hidden="true">/</span>
               <span>{bego.engagementType}</span>
             </div>
-            <h2 className="font-serif text-3xl leading-[1.12] text-foreground sm:text-4xl">
+            <h2 className="font-sans text-3xl leading-[1.12] text-foreground sm:text-4xl">
               {bego.client}
             </h2>
             <p className="text-sm leading-[1.65] text-muted-foreground text-pretty">
@@ -101,7 +101,7 @@ export default function ClientWorkPage() {
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">{modify.year}</span>
               </div>
-              <h2 className="font-serif text-3xl leading-[1.12] text-foreground sm:text-4xl">
+              <h2 className="font-sans text-3xl leading-[1.12] text-foreground sm:text-4xl">
                 {modify.client}
               </h2>
               <p className="max-w-2xl text-sm leading-[1.65] text-muted-foreground text-pretty">
@@ -171,7 +171,7 @@ export default function ClientWorkPage() {
               <span aria-hidden="true">/</span>
               <span>{icodis.engagementType}</span>
             </div>
-            <h2 className="font-serif text-3xl leading-[1.12] text-foreground sm:text-4xl">
+            <h2 className="font-sans text-3xl leading-[1.12] text-foreground sm:text-4xl">
               {icodis.title}
             </h2>
             <p className="text-sm leading-[1.65] text-muted-foreground text-pretty">

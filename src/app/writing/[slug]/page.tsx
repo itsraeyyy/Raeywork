@@ -87,11 +87,11 @@ export default async function ArticlePage({
             <span>{article.readingTimeMinutes} min read</span>
           </div>
 
-          <h1 className="mt-4 font-serif text-[2.35rem] font-medium leading-[1.08] tracking-[-0.02em] text-foreground text-balance sm:text-[3rem]">
+          <h1 className="mt-4 text-[1.95rem] font-semibold leading-[1.14] tracking-[-0.03em] text-foreground text-balance sm:text-[2.5rem]">
             {article.title}
           </h1>
           {article.description && (
-            <p className="mt-5 font-serif text-[1.18rem] leading-[1.62] text-muted-foreground text-pretty sm:text-[1.3rem]">
+            <p className="mt-4 text-[16.5px] leading-[1.7] text-muted-foreground text-pretty sm:text-[17.5px]">
               {article.description}
             </p>
           )}
@@ -149,7 +149,7 @@ export default async function ArticlePage({
           {article.content.trim() ? (
             <MarkdownContent markdown={article.content} />
           ) : (
-            <p className="font-serif text-base italic text-muted-foreground">
+            <p className="text-base italic text-muted-foreground">
               This post is empty.
             </p>
           )}
@@ -222,7 +222,7 @@ export default async function ArticlePage({
                     <span aria-hidden="true">·</span>
                     <time dateTime={rel.date}>{formatShortDate(rel.date)}</time>
                   </div>
-                  <h3 className="mt-2 font-serif text-[1.15rem] font-medium leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-accent">
+                  <h3 className="mt-2 text-[15.5px] font-medium leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-accent">
                     {rel.title}
                   </h3>
                   {rel.description && (

@@ -153,21 +153,21 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
         const depth = Math.min(Math.max(heading.depth, 1), 6);
         if (depth === 1) {
           return (
-            <h1 key={key} id={id} className="mt-12 mb-4 scroll-mt-24 font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-foreground sm:text-4xl">
+            <h1 key={key} id={id} className="mt-12 mb-4 scroll-mt-24 text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.025em] text-foreground sm:text-[2rem]">
               {children}
             </h1>
           );
         }
         if (depth === 2) {
           return (
-            <h2 key={key} id={id} className="mt-11 mb-3.5 scroll-mt-24 font-serif text-[1.65rem] font-medium leading-[1.22] tracking-[-0.015em] text-foreground sm:text-[1.85rem]">
+            <h2 key={key} id={id} className="mt-10 mb-3.5 scroll-mt-24 text-[1.4rem] font-semibold leading-[1.3] tracking-[-0.02em] text-foreground sm:text-[1.6rem]">
               {children}
             </h2>
           );
         }
         if (depth === 3) {
           return (
-            <h3 key={key} id={id} className="mt-8 mb-2.5 scroll-mt-24 font-serif text-[1.3rem] font-medium leading-snug text-foreground">
+            <h3 key={key} id={id} className="mt-8 mb-2.5 scroll-mt-24 text-[1.15rem] font-semibold leading-snug text-foreground">
               {children}
             </h3>
           );
@@ -177,7 +177,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
           {
             key,
             id,
-            className: "mt-7 mb-2 scroll-mt-24 font-serif text-[1.1rem] font-medium text-foreground",
+            className: "mt-7 mb-2 scroll-mt-24 text-base font-semibold text-foreground",
           },
           children,
         );
@@ -185,7 +185,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
       case "paragraph": {
         const paragraph = token as Tokens.Paragraph;
         return (
-          <p key={key} className="my-5 font-serif text-[18px] leading-[1.78] tracking-[-0.003em] text-foreground/85 text-pretty sm:text-[19px]">
+          <p key={key} className="my-5 text-[16px] leading-[1.78] text-foreground/80 text-pretty sm:text-[16.5px]">
             {renderInline(paragraph.tokens, key)}
           </p>
         );
@@ -193,7 +193,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
       case "blockquote": {
         const quote = token as Tokens.Blockquote;
         return (
-          <blockquote key={key} className="my-8 border-l-2 border-accent/60 pl-6 font-serif text-[1.2rem] italic leading-[1.65] text-foreground/85 [&>p]:my-2 [&>p]:text-foreground/85">
+          <blockquote key={key} className="my-7 border-l-2 border-accent/60 pl-5 text-[17px] italic leading-[1.7] text-foreground/85 [&>p]:my-2 [&>p]:text-foreground/85">
             {renderBlocks(quote.tokens, key, headingSlug)}
           </blockquote>
         );
@@ -242,13 +242,13 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
         if (list.ordered) {
           const start = typeof list.start === "number" ? list.start : undefined;
           return (
-            <ol key={key} start={start} className="my-5 list-decimal space-y-2 pl-5 font-serif text-[18px] leading-[1.75] text-foreground/85 marker:text-muted-foreground sm:text-[19px]">
+            <ol key={key} start={start} className="my-5 list-decimal space-y-2 pl-5 text-[16px] leading-[1.75] text-foreground/80 marker:text-muted-foreground sm:text-[16.5px]">
               {items}
             </ol>
           );
         }
         return (
-          <ul key={key} className="my-5 list-disc space-y-2 pl-5 font-serif text-[18px] leading-[1.75] text-foreground/85 marker:text-muted-foreground sm:text-[19px]">
+          <ul key={key} className="my-5 list-disc space-y-2 pl-5 text-[16px] leading-[1.75] text-foreground/80 marker:text-muted-foreground sm:text-[16.5px]">
             {items}
           </ul>
         );
@@ -311,7 +311,7 @@ function renderBlocks(tokens: Token[], keyPrefix: string, headingSlug: (text: st
           );
         }
         return generic.raw ? (
-          <p key={key} className="my-4 font-serif text-[18px] leading-[1.78] text-foreground/85 sm:text-[19px]">
+          <p key={key} className="my-4 text-[16px] leading-[1.78] text-foreground/80 sm:text-[16.5px]">
             {generic.raw}
           </p>
         ) : null;

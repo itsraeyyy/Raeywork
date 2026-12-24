@@ -62,7 +62,7 @@ export default async function ClientEngagementPage({
           <span className="tabular-nums">{engagement.year}</span>
         </div>
 
-        <h1 className="font-serif text-4xl leading-[1.08] tracking-[-0.02em] text-foreground sm:text-5xl">
+        <h1 className="font-sans text-4xl leading-[1.08] tracking-[-0.02em] text-foreground sm:text-5xl">
           {engagement.title}
         </h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground text-pretty">

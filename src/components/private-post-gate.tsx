@@ -65,7 +65,7 @@ export function PrivatePostGate({ preview }: { preview: LockedArticlePreview }) 
             <span aria-hidden="true">·</span>
             <span>{preview.readingTimeMinutes} min read</span>
           </div>
-          <h1 className="mt-4 font-serif text-[2.35rem] font-medium leading-[1.08] tracking-[-0.02em] text-foreground text-balance sm:text-[3rem]">
+          <h1 className="mt-4 text-[1.95rem] font-semibold leading-[1.14] tracking-[-0.03em] text-foreground text-balance sm:text-[2.5rem]">
             {preview.title}
           </h1>
         </header>
@@ -79,7 +79,7 @@ export function PrivatePostGate({ preview }: { preview: LockedArticlePreview }) 
               <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
                 Private post
               </div>
-              <h2 className="mt-1 font-serif text-[1.45rem] font-medium leading-snug text-foreground">
+              <h2 className="mt-1 text-base font-semibold leading-snug text-foreground">
                 This post is password protected
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground text-pretty">

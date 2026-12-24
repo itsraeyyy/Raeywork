@@ -185,7 +185,7 @@ export function StudioDashboard({
     <div className="mx-auto max-w-5xl px-5 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">
       <header className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-serif text-3xl font-medium tracking-[-0.02em] text-foreground">
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">
             Posts
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -338,7 +338,7 @@ export function StudioDashboard({
                                 Edited {formatRelativeTime(post.updatedAt)}
                               </span>
                             </div>
-                            <h2 className="mt-1.5 font-serif text-[1.2rem] font-medium leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-accent">
+                            <h2 className="mt-1.5 text-base font-medium leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-accent">
                               {post.title}
                             </h2>
                             <p className="mt-1 max-w-2xl line-clamp-2 text-sm leading-relaxed text-muted-foreground text-pretty">

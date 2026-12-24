@@ -38,7 +38,7 @@ export default async function WritingPage() {
     <div className="bg-background">
       <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
         <header className="border-b border-border pb-8">
-          <h1 className="font-serif text-4xl font-medium tracking-[-0.02em] text-foreground sm:text-5xl">
+          <h1 className="text-3xl font-semibold tracking-[-0.025em] text-foreground sm:text-4xl">
             Writing
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-muted-foreground text-pretty">
@@ -68,7 +68,7 @@ export default async function WritingPage() {
                     <span aria-hidden="true">·</span>
                     <span>{lead.readingTimeMinutes} min read</span>
                   </div>
-                  <h3 className="mt-3 max-w-2xl font-serif text-[2rem] font-medium leading-[1.12] tracking-[-0.02em] text-foreground transition-colors group-hover:text-accent sm:text-[2.5rem]">
+                  <h3 className="mt-3 max-w-2xl text-[1.75rem] font-semibold leading-[1.18] tracking-[-0.03em] text-foreground transition-colors group-hover:text-accent sm:text-[2.15rem]">
                     {lead.title}
                   </h3>
                   {lead.description && (
@@ -128,7 +128,7 @@ export default async function WritingPage() {
                             </div>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                                <h4 className="font-serif text-[1.3rem] font-medium leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-accent">
+                                <h4 className="text-[1.125rem] font-medium leading-snug tracking-[-0.015em] text-foreground transition-colors group-hover:text-accent">
                                   {article.title}
                                 </h4>
                                 <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
@@ -155,7 +155,7 @@ export default async function WritingPage() {
           </>
         ) : (
           <div className="py-20 sm:py-24">
-            <p className="font-serif text-xl font-medium text-foreground">
+            <p className="text-lg font-semibold text-foreground">
               Nothing published here yet.
             </p>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">

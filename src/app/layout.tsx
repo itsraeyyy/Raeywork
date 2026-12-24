@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Lexend, Geist_Mono, Newsreader } from "next/font/google";
+import { Lexend, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteChrome } from "@/components/site-chrome";
@@ -15,13 +15,6 @@ const lexend = Lexend({
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -75,7 +68,7 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${lexend.variable} ${geistMono.variable} ${newsreader.variable}`}
+      className={`${lexend.variable} ${geistMono.variable}`}
     >
       <body
         suppressHydrationWarning

@@ -7,7 +7,7 @@ export default function NotFound() {
       <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
         404 / Not Found
       </span>
-      <h1 className="mt-3 font-serif text-4xl text-foreground sm:text-5xl">
+      <h1 className="mt-3 font-sans text-4xl text-foreground sm:text-5xl">
         This page doesn&apos;t exist.
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">

@@ -839,11 +839,11 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                     Preview
                   </span>
                 </div>
-                <h1 className="font-serif text-[2.25rem] font-medium leading-[1.08] tracking-[-0.02em] text-foreground sm:text-[2.75rem]">
+                <h1 className="text-3xl font-semibold leading-[1.15] tracking-[-0.03em] text-foreground sm:text-[2.25rem]">
                   {previewTitle}
                 </h1>
                 {form.description.trim() && (
-                  <p className="mt-4 font-serif text-lg leading-[1.65] text-muted-foreground text-pretty">
+                  <p className="mt-3 text-[16px] leading-[1.7] text-muted-foreground text-pretty">
                     {form.description.trim()}
                   </p>
                 )}
@@ -889,7 +889,7 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                     maxLength={180}
                     placeholder="Post title…"
                     aria-label="Post title"
-                    className="block w-full resize-none overflow-hidden bg-transparent font-serif text-[2.1rem] font-medium leading-[1.1] tracking-[-0.02em] text-foreground outline-none placeholder:text-muted-foreground/35 sm:text-[2.55rem]"
+                    className="block w-full resize-none overflow-hidden bg-transparent text-[1.85rem] font-semibold leading-[1.16] tracking-[-0.03em] text-foreground outline-none placeholder:text-muted-foreground/35 sm:text-[2.2rem]"
                   />
                   <textarea
                     ref={descriptionRef}
@@ -969,7 +969,7 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                         <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-accent">
                           {form.category.trim() || "Essay"}
                         </div>
-                        <h2 className="mt-2 font-serif text-[1.65rem] leading-[1.14] tracking-[-0.015em] text-foreground">
+                        <h2 className="mt-2 text-[1.3rem] font-semibold leading-[1.25] tracking-[-0.02em] text-foreground">
                           {previewTitle}
                         </h2>
                         {form.description.trim() && (
@@ -1365,7 +1365,7 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
             <div className="flex size-10 items-center justify-center rounded-md border border-red-500/20 bg-red-500/[0.07] text-red-600 dark:text-red-400">
               <TriangleAlert className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <h2 id="editor-delete-title" className="mt-4 font-serif text-2xl leading-tight text-foreground">
+            <h2 id="editor-delete-title" className="mt-4 text-xl font-semibold leading-snug tracking-[-0.02em] text-foreground">
               Delete “{post.title}”?
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
