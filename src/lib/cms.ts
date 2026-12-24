@@ -6,7 +6,8 @@ export type PublishedVisibility = Exclude<PostVisibility, "draft">;
 export interface TocHeading {
   id: string;
   text: string;
-  level: 2 | 3;
+  /** Outline depth relative to the article title: 1 = section, 2–3 = nested. */
+  level: 1 | 2 | 3;
 }
 
 export interface ArticleMeta {
@@ -34,6 +35,21 @@ export interface LockedArticlePreview {
   date: string;
   category: string;
   readingTimeMinutes: number;
+}
+
+/**
+ * Only surface an outline for genuinely long-form pieces with enough
+ * structured headings to navigate. Short notes and one-section posts read
+ * better without a table of contents taking up space.
+ */
+export function shouldShowTableOfContents(
+  article: Pick<Article, "headings" | "readingTimeMinutes" | "content">,
+): boolean {
+  return (
+    article.headings.length >= 3 &&
+    article.readingTimeMinutes >= 4 &&
+    article.content.trim().length >= 1200
+  );
 }
 
 /**

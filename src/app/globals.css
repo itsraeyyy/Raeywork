@@ -125,4 +125,13 @@
     background-size: 36px 36px;
     background-image: radial-gradient(circle, var(--border-strong) 0.9px, transparent 0.9px);
   }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
