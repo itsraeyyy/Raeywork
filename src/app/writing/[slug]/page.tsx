@@ -18,7 +18,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const result = await getReaderArticle(slug);
-  if (!result) return { title: "Article Not Found" };
+  if (!result) notFound();
 
   if (result.state === "locked") {
     return {

@@ -51,7 +51,7 @@ Copy `.env.example` to `.env.local` (or set variables in your hosting provider):
 ### Image attachments
 
 - Supported formats: **JPEG, PNG, WebP, GIF, and AVIF**, up to **10 MB** per image. Files are checked by their actual bytes, not just the filename or declared type.
-- Uploaded images live in a `media/` folder beside the CMS database (default `data/media/`). Back up that folder together with `data/cms.json`; both move together when `CMS_DATA_FILE` points at a persistent volume.
+- Uploaded images live in Cloudflare KV (`MEDIA` binding) in production, or in a `media/` folder beside the CMS database (default `data/media/`) in local Node development. Locally, back up that folder together with `data/cms.json`; in production, D1 and KV are managed by Cloudflare.
 - Images are served through `/api/media/:name` and follow the post they belong to:
   - **Public** post images are readable by anyone.
   - **Draft** post images are visible only to a signed-in Studio session.
@@ -69,19 +69,24 @@ Copy `.env.example` to `.env.local` (or set variables in your hosting provider):
 
 ## Data and persistence
 
-Posts live in a local JSON database (`data/cms.json` by default). The file is gitignored because it contains post content and password hashes.
+The app has two storage backends that are selected automatically at runtime:
 
-- On first read, the database is created automatically and seeded from legacy Markdown files in `src/content/writing/*.md`. Existing files are preserved as drafts. They are a source for the initial seed only; after that, edit posts in the Studio.
+- **Cloudflare Workers (production):** posts are stored in **Cloudflare D1** (`DB` binding), and uploaded images are stored in **Workers KV** (`MEDIA` binding). On first read, the D1 schema and seed data are created automatically; the seeded draft is inserted once and is never duplicated. See `cloudflare.config.ts` and `src/lib/server/cms-store-cloudflare.ts`.
+- **Local Node.js development:** posts live in a local JSON database (`data/cms.json` by default), and images live in the sibling `media/` folder. The file is gitignored because it contains post content and password hashes.
+
+Local backend details:
+
+- On first read, the database is created automatically and seeded from the seed data matching the legacy Markdown files in `src/content/writing/*.md`. Existing files are preserved as drafts. They are a source for the initial seed only; after that, edit posts in the Studio.
 - Writes are serialized in-process and written atomically (temp file + rename) to avoid torn files.
-- The database stores post metadata, Markdown content, and password hashes (not plaintext passwords). Uploaded images are stored in the sibling `media/` folder. Back up both together like any other content store.
-- **Production requirement:** `data/cms.json` and `data/media/` must live on persistent, writable storage. Local disk works for a long-running Node server (`npm run start`) with a persistent volume; on serverless or ephemeral hosts point `CMS_DATA_FILE` at a mounted persistent volume, or replace `src/lib/server/cms-store.ts` with a real database and move media to object storage. Do not deploy expecting the local JSON file or local media folder to persist across deployments or instances.
+- Both backends store post metadata, Markdown content, and password hashes (not plaintext passwords).
 
 ### Production notes
 
 - Serve over HTTPS. In production, session and unlock cookies are marked `Secure`, so browsers will not send them over plain HTTP.
-- In-memory rate limits are per server process. If you run multiple instances or serverless functions, enforce rate limiting at the edge/proxy or use shared storage.
+- In-memory rate limits are per server process / Worker isolate. If you run multiple instances, enforce rate limiting at the edge or use shared storage.
 - Changing `ADMIN_PASSWORD` or `SESSION_SECRET` invalidates existing studio sessions.
 - Public pages are rendered dynamically (`force-dynamic`) so Studio edits appear immediately; no rebuild is required after publishing.
+- No CDN or data caching is enabled in `cloudflare.config.ts`: content updates and privacy states are reflected immediately.
 
 ## API overview
 
@@ -116,11 +121,17 @@ Markdown is rendered to React elements with a custom renderer; raw HTML in posts
 ## Scripts
 
 ```bash
-npm run dev      # local development server
-npm run build    # production build
-npm run start    # serve the production build
-npm run lint     # ESLint
+npm run dev          # local Next.js development server (JSON/media fallback)
+npm run build        # Next.js production build
+npm run start        # serve the Next.js production build
+
+npm run dev:vinext   # local Cloudflare Worker runtime (Vite + D1/KV bindings)
+npm run build:vinext # build the Cloudflare Worker bundle
+npm run deploy:vinext # build and deploy the Worker to Cloudflare
+npm run lint         # ESLint
 ```
+
+For `dev:vinext`, create a gitignored `.dev.vars` file with `ADMIN_PASSWORD` and `SESSION_SECRET` values (see `.env.example`); `vite dev` uses local D1/KV simulations under `.cloudflare/state`.
 
 ## Project structure
 
@@ -128,16 +139,28 @@ npm run lint     # ESLint
 - `src/components/studio/` — Studio dashboard, editor, sidebar, and login UI.
 - `src/app/writing/` — Public writing index and article pages (locked gate for private posts).
 - `src/app/api/` — Studio, media, and public writing REST endpoints.
-- `src/lib/server/` — CMS storage, media uploads, auth, password hashing, validation, and signed tokens.
+- `src/lib/server/` — CMS storage (Cloudflare D1/KV and local JSON/filesystem), media uploads, auth, password hashing, validation, and signed tokens.
+- `src/lib/server/cms-store.ts`, `media.ts`, `cloudflare.ts` — runtime dispatch between Cloudflare bindings and local storage.
+- `cloudflare.config.ts` — Worker name, compatibility date, bindings (`ASSETS`, `DB` D1, `MEDIA` KV, `ADMIN_PASSWORD`, `SESSION_SECRET`), and custom domains.
+- `vite.config.ts` — vinext + Cloudflare Vite plugin configuration.
 - `src/lib/writing.ts` — Public/reader data access layer.
 - `src/proxy.ts` — Redirects unauthenticated studio requests before rendering.
 - `src/content/writing/` — Legacy Markdown source used to seed the CMS on first run.
 
 ## Deployment
 
-This is a standard Next.js app (`next build` + `next start`) and can be hosted on any Node.js host with persistent storage. Before going live:
+Production runs on **Cloudflare Workers** via vinext, at **https://raey.work** and **https://www.raey.work**.
 
-1. Set `ADMIN_PASSWORD` (and preferably `SESSION_SECRET`) as secrets in the hosting environment.
-2. Ensure `data/cms.json` (or `CMS_DATA_FILE`) and its sibling `media/` folder are on persistent, backed-up writable disk.
-3. Serve the site over HTTPS so secure cookies work.
+- **Worker:** `raey-portfolio` (configured in `cloudflare.config.ts`).
+- **Database:** Cloudflare D1 `raey-portfolio-cms` (binding `DB`).
+- **Media:** Cloudflare KV `raey-portfolio-media` (binding `MEDIA`).
+- **Secrets:** `ADMIN_PASSWORD` and `SESSION_SECRET` are Worker secrets, not committed files.
+
+To deploy:
+
+1. Ensure the D1 database and KV namespace exist and match the IDs in `cloudflare.config.ts`.
+2. Set the Worker secrets. Secrets are required on a first deploy and can be passed with `cf deploy --secrets-file .dev.vars` or updated with `cf workers secrets update <name> --worker raey-portfolio`. For subsequent deploys, `npm run deploy:vinext` is enough.
+3. Run `npm run deploy:vinext`. The config attaches `raey.work` and `www.raey.work` as Worker custom domains, creating the required proxied DNS records automatically.
 4. Sign in at `/studio` and confirm the seeded legacy draft is still a draft before publishing anything.
+
+Local Node hosting with `npm run build && npm run start` is still supported for development, using the local JSON/filesystem backend; it requires persistent storage for `data/`.
