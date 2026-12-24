@@ -839,11 +839,11 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                     Preview
                   </span>
                 </div>
-                <h1 className="font-serif text-4xl leading-[1.08] tracking-[-0.02em] text-foreground sm:text-5xl">
+                <h1 className="font-serif text-[2.25rem] font-medium leading-[1.08] tracking-[-0.02em] text-foreground sm:text-[2.75rem]">
                   {previewTitle}
                 </h1>
                 {form.description.trim() && (
-                  <p className="mt-4 text-lg leading-relaxed text-muted-foreground text-pretty">
+                  <p className="mt-4 font-serif text-lg leading-[1.65] text-muted-foreground text-pretty">
                     {form.description.trim()}
                   </p>
                 )}
@@ -889,7 +889,7 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                     maxLength={180}
                     placeholder="Post title…"
                     aria-label="Post title"
-                    className="block w-full resize-none overflow-hidden bg-transparent font-serif text-[2.35rem] font-medium leading-[1.08] tracking-[-0.025em] text-foreground outline-none placeholder:text-muted-foreground/35 sm:text-[3rem]"
+                    className="block w-full resize-none overflow-hidden bg-transparent font-serif text-[2.1rem] font-medium leading-[1.1] tracking-[-0.02em] text-foreground outline-none placeholder:text-muted-foreground/35 sm:text-[2.55rem]"
                   />
                   <textarea
                     ref={descriptionRef}
@@ -898,7 +898,7 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                     onInput={(event) => resizeTextarea(event.currentTarget)}
                     rows={2}
                     maxLength={500}
-                    placeholder="Add a short excerpt — shown on the writing page and in previews…"
+                    placeholder="Add a short excerpt — shown on the writing page."
                     aria-label="Post excerpt"
                     className="mt-4 block w-full resize-none overflow-hidden bg-transparent text-[15px] leading-[1.65] text-muted-foreground outline-none placeholder:text-muted-foreground/45"
                   />
@@ -969,7 +969,7 @@ export function PostEditor({ initialPost }: { initialPost: StudioPost }) {
                         <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-accent">
                           {form.category.trim() || "Essay"}
                         </div>
-                        <h2 className="mt-2 font-serif text-[1.85rem] leading-[1.12] tracking-[-0.02em] text-foreground">
+                        <h2 className="mt-2 font-serif text-[1.65rem] leading-[1.14] tracking-[-0.015em] text-foreground">
                           {previewTitle}
                         </h2>
                         {form.description.trim() && (
