@@ -7,15 +7,26 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
 /**
- * The studio is a distraction-free workspace with its own shell, so the
- * portfolio header/footer are omitted on /studio routes.
+ * The studio and client-facing proposals have their own shells, so the
+ * portfolio header/footer are omitted on those routes.
  */
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isStudio = pathname === "/studio" || pathname.startsWith("/studio/");
+  const isProposal =
+    pathname === "/proposal" || pathname.startsWith("/proposal/");
 
   if (isStudio) {
     return <>{children}</>;
+  }
+
+  if (isProposal) {
+    return (
+      <>
+        {children}
+        <Analytics />
+      </>
+    );
   }
 
   return (
