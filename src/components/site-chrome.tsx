@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -21,12 +20,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }
 
   if (isProposal) {
-    return (
-      <>
-        {children}
-        <Analytics />
-      </>
-    );
+    return <>{children}</>;
   }
 
   return (
@@ -36,7 +30,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SiteFooter />
-      <Analytics />
     </>
   );
 }
