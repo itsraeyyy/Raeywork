@@ -135,3 +135,42 @@
     display: none;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 13mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .proposal-page {
+    --background: #ffffff;
+    --foreground: #141413;
+    --surface: #f6f5f1;
+    --surface-elevated: #ffffff;
+    --muted: #efede7;
+    --muted-foreground: #5f5c56;
+    --border: #d9d6cd;
+    --border-strong: #bdb9ad;
+    --accent: #0f766e;
+    --accent-foreground: #ffffff;
+    --accent-muted: rgba(15, 118, 110, 0.08);
+    --primary: #1f1e1c;
+    --primary-foreground: #ffffff;
+    --ring: #0f766e;
+  }
+
+  .proposal-document {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .proposal-document h2,
+  .proposal-document h3 {
+    break-after: avoid;
+  }
+}

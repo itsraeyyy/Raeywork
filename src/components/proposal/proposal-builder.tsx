@@ -22,10 +22,10 @@ import {
 
 function ProposalTopBar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-md print:hidden">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Monogram size={20} />
+          <Monogram size={22} emphasis />
           <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-foreground">
             Raey Tesfaye
           </span>
@@ -95,15 +95,15 @@ export function ProposalBuilder() {
   const pkg = calc.pkg;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="proposal-page flex min-h-dvh flex-col bg-background print:block print:min-h-0">
       <ProposalTopBar />
 
       <main
         id="main-content"
-        className="mx-auto w-full max-w-6xl flex-1 px-5 pb-24 pt-10 sm:px-8 sm:pt-12 md:pb-16 lg:px-10"
+        className="mx-auto w-full max-w-6xl flex-1 px-5 pb-24 pt-10 sm:px-8 sm:pt-12 md:pb-16 lg:px-10 print:max-w-none print:p-0"
       >
         {/* Intro */}
-        <section className="max-w-2xl">
+        <section className="max-w-2xl print:hidden">
           <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
             Campaign proposal
           </p>
@@ -117,7 +117,10 @@ export function ProposalBuilder() {
         </section>
 
         {/* Packages */}
-        <section className="mt-10 sm:mt-12" aria-labelledby="package-heading">
+        <section
+          className="mt-10 sm:mt-12 print:hidden"
+          aria-labelledby="package-heading"
+        >
           <SectionIntro
             title="Choose a package"
             hint="Bigger packages save you more."
@@ -137,7 +140,10 @@ export function ProposalBuilder() {
         </section>
 
         {/* Focus */}
-        <section className="mt-10 sm:mt-12" aria-labelledby="focus-heading">
+        <section
+          className="mt-10 sm:mt-12 print:hidden"
+          aria-labelledby="focus-heading"
+        >
           <SectionIntro
             title="Choose your focus"
             hint="This becomes the headline result below."
@@ -150,16 +156,18 @@ export function ProposalBuilder() {
 
         {/* Proposal */}
         <section
-          className="mt-12 sm:mt-16"
+          className="mt-12 sm:mt-16 print:mt-0"
           aria-labelledby="proposal-section-heading"
         >
-          <SectionIntro
-            title="Your proposal"
-            hint="Updates with your choices."
-            id="proposal-section-heading"
-          />
+          <div className="print:hidden">
+            <SectionIntro
+              title="Your proposal"
+              hint="Updates with your choices."
+              id="proposal-section-heading"
+            />
+          </div>
 
-          <div className="mt-5">
+          <div className="mt-5 print:mt-0">
             <ProposalDocument
               state={state}
               calc={calc}
@@ -171,7 +179,7 @@ export function ProposalBuilder() {
       </main>
 
       {/* Mobile sticky summary */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-md md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-md md:hidden print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
           <div className="min-w-0">
             <div className="truncate text-xs font-medium text-foreground">

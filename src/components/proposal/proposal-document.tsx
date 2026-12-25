@@ -7,6 +7,8 @@ import {
   CheckCircle,
   Copy,
   EnvelopeSimple,
+  FileDoc,
+  FilePdf,
   FileText,
   GearSix,
   Lightning,
@@ -19,6 +21,7 @@ import {
 import { Monogram } from "@/components/monogram";
 import { MetricIcon } from "@/components/proposal/metric-icon";
 import { PlatformMark } from "@/components/proposal/platform-mark";
+import { downloadProposalDocx } from "@/lib/proposal-docx";
 import { cn } from "@/lib/utils";
 import {
   CONTACT,
@@ -141,13 +144,18 @@ export function ProposalDocument({
   const [linkState, setLinkState] = React.useState<"idle" | "copied" | "error">(
     "idle"
   );
+  const [docxState, setDocxState] = React.useState<
+    "idle" | "working" | "error"
+  >("idle");
   const copyTimer = React.useRef<number | null>(null);
   const linkTimer = React.useRef<number | null>(null);
+  const docxTimer = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     return () => {
       if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
       if (linkTimer.current !== null) window.clearTimeout(linkTimer.current);
+      if (docxTimer.current !== null) window.clearTimeout(docxTimer.current);
     };
   }, []);
 
@@ -165,6 +173,20 @@ export function ProposalDocument({
     setLinkState(ok ? "copied" : "error");
     if (linkTimer.current !== null) window.clearTimeout(linkTimer.current);
     linkTimer.current = window.setTimeout(() => setLinkState("idle"), 2200);
+  };
+
+  const handleDownloadDocx = async () => {
+    if (docxState === "working") return;
+    setDocxState("working");
+    try {
+      await downloadProposalDocx(state, calc);
+      setDocxState("idle");
+    } catch (error) {
+      console.error("DOCX export failed", error);
+      setDocxState("error");
+      if (docxTimer.current !== null) window.clearTimeout(docxTimer.current);
+      docxTimer.current = window.setTimeout(() => setDocxState("idle"), 2400);
+    }
   };
 
   const pkg = calc.pkg;
@@ -185,11 +207,17 @@ export function ProposalDocument({
       : linkState === "error"
         ? "Copy failed"
         : "Copy link";
+  const docxLabel =
+    docxState === "working"
+      ? "Preparing…"
+      : docxState === "error"
+        ? "Export failed"
+        : "Download DOCX";
 
   return (
     <article
       id="proposal"
-      className="proposal-document scroll-mt-24 overflow-hidden rounded-lg border border-border bg-surface-elevated shadow-[0_1px_2px_rgba(0,0,0,0.03),0_16px_40px_-32px_rgba(0,0,0,0.18)]"
+      className="proposal-document scroll-mt-24 overflow-hidden rounded-lg border border-border bg-surface-elevated shadow-[0_1px_2px_rgba(0,0,0,0.03),0_16px_40px_-32px_rgba(0,0,0,0.18)] print:overflow-visible print:rounded-none print:border-0 print:bg-white print:shadow-none"
       aria-labelledby="proposal-heading"
     >
       {/* Document header */}
@@ -225,7 +253,7 @@ export function ProposalDocument({
             <div className="mt-5 max-w-sm">
               <label
                 htmlFor="client-name"
-                className="block text-xs text-muted-foreground"
+                className="block text-xs text-muted-foreground print:hidden"
               >
                 Prepared for
               </label>
@@ -237,14 +265,22 @@ export function ProposalDocument({
                 placeholder="Client or brand name"
                 maxLength={60}
                 autoComplete="off"
-                className="mt-1 w-full border-b border-dashed border-border bg-transparent pb-1 text-base font-medium text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-accent"
+                className="mt-1 w-full border-b border-dashed border-border bg-transparent pb-1 text-base font-medium text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-accent print:hidden"
               />
+              {state.clientName.trim() ? (
+                <p className="hidden text-base font-medium text-foreground print:block">
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    Prepared for
+                  </span>
+                  {state.clientName.trim()}
+                </p>
+              ) : null}
             </div>
           </div>
 
           <div className="shrink-0 text-left sm:text-right">
-            <div className="flex items-center gap-2 sm:justify-end">
-              <Monogram size={20} />
+            <div className="flex items-center gap-2.5 sm:justify-end">
+              <Monogram size={24} emphasis />
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-foreground">
                 Raey Tesfaye
               </span>
@@ -260,7 +296,7 @@ export function ProposalDocument({
       </header>
 
       {/* Summary strip */}
-      <dl className="grid grid-cols-2 border-y border-border sm:grid-cols-4">
+      <dl className="grid grid-cols-2 border-y border-border sm:grid-cols-4 print:break-inside-avoid">
         <SummaryCell
           label="Package"
           value={pkg.name}
@@ -299,7 +335,7 @@ export function ProposalDocument({
       <section className="border-b border-border px-5 py-6 sm:px-8 sm:py-7">
         <SectionLabel title="What you can expect" />
 
-        <div className="mt-4 rounded-md border border-border bg-surface/60 p-5 sm:p-6">
+        <div className="mt-4 rounded-md border border-border bg-surface/60 p-5 sm:p-6 print:break-inside-avoid">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
@@ -348,7 +384,7 @@ export function ProposalDocument({
             {calc.rows.map((row) => (
               <div
                 key={row.metric.id}
-                className="grid grid-cols-2 gap-x-4 gap-y-2 py-4 sm:grid-cols-12 sm:items-center"
+                className="grid grid-cols-2 gap-x-4 gap-y-2 py-4 sm:grid-cols-12 sm:items-center print:break-inside-avoid"
               >
                 <div className="col-span-2 flex items-start gap-3 sm:col-span-5">
                   <span
@@ -427,7 +463,10 @@ export function ProposalDocument({
 
         <ul className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {INCLUDED_ITEMS.map((item) => (
-            <li key={item.title} className="flex items-start gap-3">
+            <li
+              key={item.title}
+              className="flex items-start gap-3 print:break-inside-avoid"
+            >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-muted-foreground">
                 <IncludedIcon icon={item.icon} className="size-4" />
               </span>
@@ -453,7 +492,7 @@ export function ProposalDocument({
       <section className="border-b border-border px-5 py-6 sm:px-8 sm:py-7">
         <SectionLabel title="Investment" />
 
-        <div className="mt-4 rounded-md border border-border bg-surface/60 p-4 sm:p-5">
+        <div className="mt-4 rounded-md border border-border bg-surface/60 p-4 sm:p-5 print:break-inside-avoid">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="text-sm font-medium text-foreground">
@@ -519,7 +558,10 @@ export function ProposalDocument({
 
         <ol className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {NEXT_STEPS.map((step, index) => (
-            <li key={step.title} className="flex items-start gap-3">
+            <li
+              key={step.title}
+              className="flex items-start gap-3 print:break-inside-avoid"
+            >
               <span className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
                 0{index + 1}
               </span>
@@ -543,7 +585,7 @@ export function ProposalDocument({
       </section>
 
       {/* Actions */}
-      <div className="px-5 py-6 sm:px-8">
+      <div className="px-5 py-6 sm:px-8 print:hidden">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
           <a
             href={approvalMailto}
@@ -556,6 +598,31 @@ export function ProposalDocument({
             />
             <span>Approve by email</span>
           </a>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-border bg-surface-elevated px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:border-border-strong hover:bg-surface active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <FilePdf
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>Download PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadDocx}
+            disabled={docxState === "working"}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-border bg-surface-elevated px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:border-border-strong hover:bg-surface active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <FileDoc
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>{docxLabel}</span>
+          </button>
 
           <button
             type="button"
@@ -593,7 +660,7 @@ export function ProposalDocument({
       </div>
 
       {/* Contact footer */}
-      <footer className="grid gap-3 border-t border-border bg-surface/40 px-5 py-5 sm:grid-cols-3 sm:px-8">
+      <footer className="grid gap-3 border-t border-border bg-surface/40 px-5 py-5 sm:grid-cols-3 sm:px-8 print:break-inside-avoid print:bg-transparent">
         <a
           href={`mailto:${CONTACT.email}`}
           className="inline-flex items-center gap-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
